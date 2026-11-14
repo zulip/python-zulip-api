@@ -1,6 +1,7 @@
 import argparse
 import json
 import logging
+import math
 import optparse
 import os
 import platform
@@ -42,6 +43,7 @@ else:
 logger = logging.getLogger(__name__)
 
 API_VERSTRING = "v1/"
+DEFAULT_MAX_RATE_LIMIT_RETRIES = 3
 
 # An optional parameter to `move_topic` and `update_message` actions
 # See eg. https://zulip.com/api/update-message#parameter-propagate_mode
@@ -396,7 +398,11 @@ class Client:
         insecure: Optional[bool] = None,
         client_cert: Optional[str] = None,
         client_cert_key: Optional[str] = None,
+        auto_retry_rate_limits: bool = False,
+        max_rate_limit_retries: int = DEFAULT_MAX_RATE_LIMIT_RETRIES,
     ) -> None:
+        if max_rate_limit_retries < 0:
+            raise ValueError("max_rate_limit_retries must be non-negative")
         if client is None:
             client = _default_client()
 
@@ -488,6 +494,11 @@ class Client:
             self.base_url += "/api"
         self.base_url += "/"
         self.retry_on_errors = retry_on_errors
+        # Opt-in bounded retries for HTTP 429 (RATE_LIMIT_HIT) responses.
+        # Kept disabled by default and capped via max_rate_limit_retries so
+        # buggy clients do not silently retry forever against server limits.
+        self.auto_retry_rate_limits = auto_retry_rate_limits
+        self.max_rate_limit_retries = max_rate_limit_retries
         self.client_name = client
 
         if insecure:
@@ -606,6 +617,7 @@ class Client:
             "had_error_retry": False,
             "request": request,
             "failures": 0,
+            "rate_limit_retries": 0,
         }
 
         def error_retry(error_string: str) -> bool:
@@ -655,6 +667,36 @@ class Client:
                 )
 
                 self.has_connected = True
+
+                # On Rate Limit (429) errors, retry up to max_rate_limit_retries
+                # times after the delay the server asked us to wait.
+                if res.status_code == 429 and self.auto_retry_rate_limits:
+                    if query_state["rate_limit_retries"] < self.max_rate_limit_retries:
+                        try:
+                            wait_time = float(res.headers.get("Retry-After", 1.0))
+                        except (ValueError, TypeError):
+                            wait_time = 1.0
+                        if not math.isfinite(wait_time) or wait_time <= 0:
+                            wait_time = 1.0
+                        query_state["rate_limit_retries"] += 1
+                        logger.warning(
+                            "Rate limit hit (retry %d/%d); sleeping for %s seconds before retrying.",
+                            query_state["rate_limit_retries"],
+                            self.max_rate_limit_retries,
+                            wait_time,
+                        )
+                        if self.verbose:
+                            print(
+                                f"Rate limit hit! Sleeping for {wait_time} seconds before retrying "
+                                f"({query_state['rate_limit_retries']}/{self.max_rate_limit_retries})..."
+                            )
+                        time.sleep(wait_time)
+                        continue
+                    logger.warning(
+                        "Rate limit hit and max_rate_limit_retries (%d) exhausted; "
+                        "returning rate-limit error response.",
+                        self.max_rate_limit_retries,
+                    )
 
                 # On 50x errors, try again after a short sleep
                 if str(res.status_code).startswith("5") and error_retry(
