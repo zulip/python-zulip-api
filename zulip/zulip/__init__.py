@@ -393,6 +393,8 @@ class Client:
         config_file: Optional[str] = None,
         verbose: bool = False,
         retry_on_errors: bool = True,
+        retry_on_rate_limit: bool = False,
+        max_rate_limit_retries: int = 3,
         site: Optional[str] = None,
         client: Optional[str] = None,
         cert_bundle: Optional[str] = None,
@@ -491,6 +493,8 @@ class Client:
             self.base_url += "/api"
         self.base_url += "/"
         self.retry_on_errors = retry_on_errors
+        self.retry_on_rate_limit = retry_on_rate_limit
+        self.max_rate_limit_retries = max_rate_limit_retries
         self.client_name = client
 
         if insecure:
@@ -575,6 +579,22 @@ class Client:
 
         return f"{self.client_name} ({vendor}; {vendor_version})"
 
+    def _get_rate_limit_delay(
+        self,
+        json_result: Mapping[str, Any],
+        retry_after_header: Optional[str] = None,
+    ) -> float:
+        raw_retry_after = json_result.get("retry-after")
+        if raw_retry_after is None:
+            raw_retry_after = retry_after_header
+        try:
+            delay = max(0.0, float(raw_retry_after)) if raw_retry_after is not None else 1.0
+        except (TypeError, ValueError):
+            delay = 1.0
+        # Add a small random jitter buffer so clients do not retry on the exact
+        # rate-limit boundary or create synchronized bursts.
+        return delay + random.uniform(0.1, 0.5)  # noqa: S311
+
     def do_api_query(
         self,
         orig_request: Mapping[str, Any],
@@ -607,6 +627,7 @@ class Client:
             "had_error_retry": False,
             "request": request,
             "failures": 0,
+            "rate_limit_retries": 0,
         }
 
         def error_retry(error_string: str) -> bool:
@@ -705,6 +726,24 @@ class Client:
                     "status_code": res.status_code,
                 }
 
+            is_rate_limited = res.status_code == 429 or (
+                isinstance(json_result, dict) and json_result.get("code") == "RATE_LIMIT_HIT"
+            )
+            if (
+                is_rate_limited
+                and self.retry_on_rate_limit
+                and query_state["rate_limit_retries"] < self.max_rate_limit_retries
+            ):
+                delay = self._get_rate_limit_delay(json_result, res.headers.get("Retry-After"))
+                if self.verbose:
+                    print(
+                        f"zulip API({url.split(API_VERSTRING, 2)[0]}): "
+                        f"rate limit hit -- retrying in {delay:.2f}s."
+                    )
+                time.sleep(delay)
+                query_state["rate_limit_retries"] += 1
+                continue
+
             end_error_retry(True)
             return json_result
 
@@ -752,7 +791,10 @@ class Client:
                 if "error" in res["result"]:
                     if self.verbose:
                         print("Server returned error:\n{}".format(res["msg"]))
-                    time.sleep(1)
+                    if res.get("code") == "RATE_LIMIT_HIT":
+                        time.sleep(self._get_rate_limit_delay(res))
+                    else:
+                        time.sleep(1)
                 else:
                     return (res["queue_id"], res["last_event_id"])
 
@@ -809,7 +851,10 @@ class Client:
                 # Add a pause here to cover against potential bugs in this library
                 # causing a DoS attack against a server when getting errors.
                 # TODO: Make this back off exponentially.
-                time.sleep(1)
+                if res.get("code") == "RATE_LIMIT_HIT":
+                    time.sleep(self._get_rate_limit_delay(res))
+                else:
+                    time.sleep(1)
                 continue
 
             for event in res["events"]:
