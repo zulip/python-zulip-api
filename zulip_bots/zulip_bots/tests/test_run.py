@@ -1,11 +1,10 @@
 import os
 import sys
+from importlib import metadata
 from pathlib import Path
 from typing import Optional
 from unittest import TestCase, mock
 from unittest.mock import MagicMock, patch
-
-import importlib_metadata as metadata
 
 import zulip_bots.run
 from zulip_bots.lib import extract_query_without_mention

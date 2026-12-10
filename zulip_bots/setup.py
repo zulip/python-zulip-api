@@ -56,7 +56,6 @@ setup(
         "zulip",
         "html2text",
         "typing_extensions>=4.5.0",
-        "importlib-metadata>=3.6",
     ],
     packages=find_packages(),
     package_data=package_data,

@@ -1,13 +1,12 @@
 import json
 import os
 from collections import OrderedDict
-from importlib import import_module
+from importlib import import_module, metadata
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Dict
 from unittest import mock
 
-import importlib_metadata as metadata
 from typing_extensions import override
 
 from zulip_bots.lib import AbstractBotHandler
