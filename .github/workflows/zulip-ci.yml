@@ -35,6 +35,16 @@ jobs:
             name: Ubuntu 24.04 (Python 3.12, backend)
             os: noble
             server_version: refs/tags/12.6
+          # Debian 13 ships with Python 3.13.5.
+          - docker_image: zulip/ci:trixie
+            name: Debian 13 (Python 3.13, backend)
+            os: trixie
+            server_version: refs/tags/12.6
+          # Ubuntu 26.04 ships with Python 3.14.4.
+          - docker_image: zulip/ci:resolute
+            name: Ubuntu 26.04 (Python 3.14, backend)
+            os: resolute
+            server_version: refs/tags/13.4
 
     runs-on: ubuntu-latest
     name: ${{ matrix.name }} (Zulip ${{matrix.server_version}})
