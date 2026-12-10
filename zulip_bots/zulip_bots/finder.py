@@ -8,7 +8,7 @@ from typing import Any, Optional, Tuple
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 
-import importlib_metadata as metadata
+from importlib import metadata
 
 
 def import_module_from_source(path: str, name: str) -> Any:
