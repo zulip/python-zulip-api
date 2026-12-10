@@ -10,6 +10,8 @@ CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 ZULIP_BOTS_DIR = os.path.join(CURRENT_DIR, "..", "zulip_bots")
 sys.path.append(ZULIP_BOTS_DIR)
 
+MIN_PYTHON_VERSION = (3, 10)
+
 red = "\033[91m"
 green = "\033[92m"
 end_format = "\033[0m"
@@ -40,12 +42,12 @@ the Python version this command is executed with."""
     py_version = tuple(int(num) for num in py_version_list[0:2])
     venv_name = f"zulip-api-py{py_version[0]}-venv"
 
-    if py_version <= (3, 1):
+    if py_version < MIN_PYTHON_VERSION:
         print(
-            red
-            + "Provision failed: Cannot create venv with outdated Python version ({}).\n"
-            "Maybe try `python3 tools/provision`.".format(py_version_output.strip())
-            + end_format
+            f"{red}Provision failed: "
+            f"Python {MIN_PYTHON_VERSION[0]}.{MIN_PYTHON_VERSION[1]} or newer is required, "
+            f"but {options.python_interpreter} is {py_version_output.strip()}.\n"
+            f"Use --python-interpreter to choose a newer Python.{end_format}"
         )
         sys.exit(1)
 
