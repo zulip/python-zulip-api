@@ -1789,6 +1789,58 @@ class Client:
             request=request,
         )
 
+    def _get_avatar_url(self, url: str) -> Union[str, Dict[str, Any]]:
+        response = self.call_endpoint(
+            url=url, method="GET", non_api_or_json_url=True, allow_redirects=False
+        )
+        if response["result"] != "redirect":
+            return response
+        return response["url"]
+
+    def get_avatar_url_by_id(
+        self, user_id: int, medium: bool = False
+    ) -> Union[str, Dict[str, Any]]:
+        """
+        Returns the avatar URL as a string on success, or the error
+        response dict otherwise. The URL may be relative to the Zulip
+        server's URL.
+
+        If `medium=False`, the default size will be returned. Avatar sizes:
+            - default `100x100` px
+            - medium `500x500` px
+
+        Example usage:
+
+        >>> client.get_avatar_url_by_id(user_id=8)
+        '/user_avatars/2/f641fe6b0cdca129f1ad583f6388672bf8ab64d8.png'
+        """
+        url = f"avatar/{user_id}"
+        if medium:
+            url += "/medium"
+        return self._get_avatar_url(url)
+
+    def get_avatar_url_by_email(
+        self, email: str, medium: bool = False
+    ) -> Union[str, Dict[str, Any]]:
+        """
+        Returns the avatar URL as a string on success, or the error
+        response dict otherwise. The URL may be relative to the Zulip
+        server's URL.
+
+        If `medium=False`, the default size will be returned. Avatar sizes:
+            - default `100x100` px
+            - medium `500x500` px
+
+        Example usage:
+
+        >>> client.get_avatar_url_by_email(email="hamlet@zulip.com", medium=True)
+        'https://secure.gravatar.com/avatar/6d8cad0fd00256e7b40691d27ddfd466?d=identicon&s=500&version=1'
+        """
+        url = f"avatar/{urllib.parse.quote(email, safe='')}"
+        if medium:
+            url += "/medium"
+        return self._get_avatar_url(url)
+
 
 class ZulipStream:
     """
