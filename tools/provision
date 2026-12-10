@@ -29,9 +29,6 @@ the Python version this command is executed with."""
         default=os.path.abspath(sys.executable),
         help="Path to the Python interpreter to use when provisioning.",
     )
-    parser.add_argument(
-        "--force", "-f", action="store_true", help="create venv even with outdated Python version."
-    )
     options = parser.parse_args()
 
     base_dir = os.path.abspath(os.path.join(__file__, "..", ".."))
@@ -43,7 +40,7 @@ the Python version this command is executed with."""
     py_version = tuple(int(num) for num in py_version_list[0:2])
     venv_name = f"zulip-api-py{py_version[0]}-venv"
 
-    if py_version <= (3, 1) and not options.force:
+    if py_version <= (3, 1):
         print(
             red
             + "Provision failed: Cannot create venv with outdated Python version ({}).\n"
