@@ -97,7 +97,7 @@ class TicTacToeModel:
             return board
 
         # This is special logic only used on the first move.
-        if len(x_locations) == 1:
+        if len(x_locations) == 1 and len(blank_locations) == 8:
             # If the user played first in the corner or edge,
             # the computer should move in the center.
             if x_locations[0] in corner_locations or x_locations[0] in edge_locations:

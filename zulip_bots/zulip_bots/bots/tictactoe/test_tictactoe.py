@@ -1,4 +1,5 @@
 from typing import Any, List, Tuple
+from unittest.mock import patch
 
 from zulip_bots.game_handler import GameInstance
 from zulip_bots.test_lib import BotTestCase, DefaultTests
@@ -92,6 +93,17 @@ class TestTicTacToeBot(BotTestCase, DefaultTests):
         tictactoeboard = model(board)
         response = tictactoeboard.get_locations_of_char(board, 1)
         self.assertEqual(response, expected_response)
+
+    def test_computer_opens_before_human(self) -> None:
+        model, _ = self._get_game_handlers()
+        game = model()
+        game.make_move("", 1, computer_move=True)
+        game.make_move("5", 0)
+        # Choosing the first corner would replay the computer's opening move.
+        with patch("random.choice", side_effect=lambda options: options[0]):
+            game.make_move("", 1, computer_move=True)
+        self.assertEqual(game.current_board[1][1], 1)
+        self.assertEqual(len(game.get_locations_of_char(game.current_board, 2)), 2)
 
     def test_is_valid_move(self) -> None:
         board = [[0, 0, 0], [0, 0, 0], [1, 0, 2]]
