@@ -82,7 +82,14 @@ jobs:
         run: |
           cd server
           source tools/ci/activate-venv
-          ./tools/test-api
+          # Python 3.14 changed the default multiprocessing start method
+          # on Linux from fork to forkserver. Switch to fork for every
+          # Python process test-api starts, including the development
+          # server. Drop this once the export works under forkserver.
+          fork_dir="$(mktemp -d)"
+          echo 'import multiprocessing; multiprocessing.set_start_method("fork")' \
+            > "$fork_dir/sitecustomize.py"
+          PYTHONPATH="$fork_dir" ./tools/test-api
 
       - name: Run backend tests
         run: |
