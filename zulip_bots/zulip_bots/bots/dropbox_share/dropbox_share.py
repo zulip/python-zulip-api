@@ -218,7 +218,7 @@ def dbx_search(client: Any, query: str, folder: str, max_results: str) -> str:
     except Exception:
         msg = (
             "Usage: `search <foldername> query --mr 10 --fd <folderName>`\n"
-            "Note:`--mr <int>` is optional and is used to specify maximun results.\n"
+            "Note:`--mr <int>` is optional and is used to specify maximum results.\n"
             "     `--fd <folderName>` to search in specific folder."
         )
 
