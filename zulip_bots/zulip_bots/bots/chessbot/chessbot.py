@@ -258,7 +258,7 @@ class ChessHandler:
     def move_computer(
         self, message: Dict[str, str], bot_handler: AbstractBotHandler, last_fen: str, move_san: str
     ) -> None:
-        """Preforms a move for a user in a game with the computer and then
+        """Performs a move for a user in a game with the computer and then
         makes the computer's move. Replies to the bot handler. Unlike `move`,
         replies only once to the bot handler every two moves (only after the
         computer moves) instead of after every move. Doesn't require a call in
@@ -308,7 +308,7 @@ class ChessHandler:
     def move_computer_first(
         self, message: Dict[str, str], bot_handler: AbstractBotHandler, last_fen: str
     ) -> None:
-        """Preforms a move for the computer without having the user go first in
+        """Performs a move for the computer without having the user go first in
         a game with the computer. Replies to the bot handler. Like
         `move_computer`, but doesn't have the user move first. This is usually
         only useful at the beginning of a game.

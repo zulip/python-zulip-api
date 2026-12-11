@@ -317,7 +317,7 @@ class ExternalBotHandler:
 
                 # Well written bots should catch this exception
                 # and provide nice error messages with instructions
-                # on setting up the configuration specfic to this bot.
+                # on setting up the configuration specific to this bot.
                 # And then `run.py` should also catch exceptions on how
                 # to specify the file in the command line.
                 raise NoBotConfigError(bot_name)
