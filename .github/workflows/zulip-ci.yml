@@ -85,7 +85,9 @@ jobs:
         run: |
           cd server
           source tools/ci/activate-venv
-          ./tools/test-api
+          # Switch multiprocessing to the fork start method, using
+          # tools/ci/sitecustomize.py from python-zulip-api.
+          PYTHONPATH="$PWD/../api/tools/ci" ./tools/test-api
         env:
           LEGACY_CLIENT_INTERFACE_FROM_SERVER_DOCS_VERSION: ${{ matrix.legacy_client_interface }}
 
