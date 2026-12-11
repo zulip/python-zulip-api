@@ -155,7 +155,7 @@ class IDoneThisHandler:
         else:
             logging.error("An API key must be specified for this bot to run.")
             logging.error(
-                "Have a look at the Setup section of my documenation for more information."
+                "Have a look at the Setup section of my documentation for more information."
             )
             bot_handler.quit()
 

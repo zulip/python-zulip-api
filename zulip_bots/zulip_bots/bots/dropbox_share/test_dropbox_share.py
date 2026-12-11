@@ -209,7 +209,7 @@ class TestDropboxBot(BotTestCase, DefaultTests):
     def test_dbx_search_error(self):
         bot_response = (
             "Usage: `search <foldername> query --mr 10 --fd <folderName>`\n"
-            "Note:`--mr <int>` is optional and is used to specify maximun results.\n"
+            "Note:`--mr <int>` is optional and is used to specify maximum results.\n"
             "     `--fd <folderName>` to search in specific folder."
         )
         with patch("dropbox.Dropbox.files_search", side_effect=Exception()), self.mock_config_info(

@@ -106,9 +106,9 @@ class FrontHandler:
         if not result:
             bot_handler.send_reply(
                 message,
-                "No coversation ID found. Please make "
+                "No conversation ID found. Please make "
                 "sure that the name of the topic "
-                "contains a valid coversation ID.",
+                "contains a valid conversation ID.",
             )
             return None
 
