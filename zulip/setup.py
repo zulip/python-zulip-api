@@ -4,7 +4,7 @@ import itertools
 import os
 from typing import Any, Generator, List, Tuple
 
-from setuptools import find_packages, setup
+from setuptools import find_namespace_packages, setup
 
 with open("README.md") as fh:
     long_description = fh.read()
@@ -69,5 +69,7 @@ setup(
         "click",
         "typing_extensions>=4.5.0",
     ],
-    packages=find_packages(exclude=["tests"]),
+    packages=find_namespace_packages(
+        include=["zulip", "zulip.*", "integrations", "integrations.*"]
+    ),
 )
