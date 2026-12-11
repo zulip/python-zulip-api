@@ -55,7 +55,7 @@ while not found_newest:
             all_messages.extend(result["messages"])
     except KeyError:
         # Might occur when the request is not returned with a success status
-        print("Error occured: Payload was:")
+        print("Error occurred: Payload was:")
         print(result)
         sys.exit()
 

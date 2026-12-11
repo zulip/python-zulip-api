@@ -352,7 +352,7 @@ option does not affect login credentials.""".replace("\n", " "),
         default=None,
         action="store",
         help="Your Jabber conference domain (E.g. conference.jabber.example.com).  "
-        'If not specifed, "conference." will be prepended to your JID\'s domain.',
+        'If not specified, "conference." will be prepended to your JID\'s domain.',
     )
     jabber_group.add_option("--no-use-tls", default=None, action="store_true")
     jabber_group.add_option(
