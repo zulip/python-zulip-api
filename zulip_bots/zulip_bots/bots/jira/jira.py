@@ -427,7 +427,7 @@ def check_is_editing_something(match: Any) -> bool:
     """Checks if an editing match is actually going to do editing. It is
     possible for an edit regex to match without doing any editing because each
     editing field is optional. For example, 'edit issue "BOTS-13"' would pass
-    but wouldn't preform any actions.
+    but wouldn't perform any actions.
 
     Parameters:
      - match: The regex match object.

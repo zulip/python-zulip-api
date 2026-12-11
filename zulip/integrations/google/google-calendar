@@ -190,7 +190,7 @@ except ImportError:
 def get_credentials() -> Credentials:
     """Fetches credentials using the get-google-credentials script.
 
-    Needs to call get-google-credentials everytime, because the auth token expires every hour,
+    Needs to call get-google-credentials every time, because the auth token expires every hour,
     needing to be refreshed using the refresh token.
     """
     try:
