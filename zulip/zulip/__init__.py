@@ -1,10 +1,12 @@
 import argparse
+import http.client
 import json
 import logging
 import optparse
 import os
 import platform
 import random
+import socket
 import sys
 import time
 import traceback
@@ -28,7 +30,11 @@ from typing import (
 
 import distro
 import requests
-from typing_extensions import Literal, override
+from requests.adapters import DEFAULT_POOLBLOCK, HTTPAdapter
+from typing_extensions import Literal, Self, override
+from urllib3.connection import HTTPConnection
+from urllib3.exceptions import ProtocolError
+from urllib3.util.retry import RequestHistory, Retry
 
 __version__ = "0.9.1"
 
@@ -385,6 +391,122 @@ class TimeZoneMissingError(ZulipError):
     pass
 
 
+_STALE_CONNECTION_EXCEPTIONS = (
+    http.client.RemoteDisconnected,
+    ConnectionResetError,
+    BrokenPipeError,
+    ConnectionAbortedError,
+)
+
+
+def _is_stale_connection_error(error: Optional[Exception]) -> bool:
+    if not isinstance(error, ProtocolError):
+        return False
+    if isinstance(error.__cause__, _STALE_CONNECTION_EXCEPTIONS):
+        return True
+    return any(isinstance(arg, _STALE_CONNECTION_EXCEPTIONS) for arg in error.args)
+
+
+def _get_keepalive_socket_options() -> List[Tuple[int, int, Union[int, bytes]]]:
+    options: List[Tuple[int, int, Union[int, bytes]]] = list(HTTPConnection.default_socket_options)
+    candidate_options: List[Tuple[int, int, int]] = [
+        (socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1),
+    ]
+    # Probe keepalive tuning options against a socket since support varies
+    # across operating systems and kernels.
+    keepidle_opt: Optional[int] = getattr(
+        socket, "TCP_KEEPIDLE", getattr(socket, "TCP_KEEPALIVE", None)
+    )
+    if keepidle_opt is not None:
+        candidate_options.append((socket.IPPROTO_TCP, keepidle_opt, 60))
+    keepintvl_opt: Optional[int] = getattr(socket, "TCP_KEEPINTVL", None)
+    if keepintvl_opt is not None:
+        candidate_options.append((socket.IPPROTO_TCP, keepintvl_opt, 10))
+    keepcnt_opt: Optional[int] = getattr(socket, "TCP_KEEPCNT", None)
+    if keepcnt_opt is not None:
+        candidate_options.append((socket.IPPROTO_TCP, keepcnt_opt, 3))
+
+    try:
+        probe_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    except OSError:
+        return options
+
+    try:
+        for level, optname, value in candidate_options:
+            try:
+                probe_sock.setsockopt(level, optname, value)
+                options.append((level, optname, value))
+            except OSError:
+                pass
+    finally:
+        probe_sock.close()
+
+    return options
+
+
+class _StaleConnectionRetry(Retry):
+    """Retry once when a reused pooled socket fails before receiving any response."""
+
+    @override
+    def increment(
+        self,
+        method: Optional[str] = None,
+        url: Optional[str] = None,
+        response: Any = None,
+        error: Optional[Exception] = None,
+        _pool: Any = None,
+        _stacktrace: Any = None,
+    ) -> Self:
+        has_reused_pool = _pool is None or getattr(_pool, "num_requests", 0) > 1
+        if (
+            isinstance(self.total, int)
+            and not isinstance(self.total, bool)
+            and self.total > 0
+            and has_reused_pool
+            and _is_stale_connection_error(error)
+        ):
+            history = (*self.history, RequestHistory(method, url, error, None, None))
+            return self.new(total=self.total - 1, history=history)
+
+        return super().increment(
+            method=method,
+            url=url,
+            response=response,
+            error=error,
+            _pool=_pool,
+            _stacktrace=_stacktrace,
+        )
+
+
+class _KeepAliveHTTPAdapter(HTTPAdapter):
+    """HTTPAdapter that configures TCP keep-alive socket options on connection pools."""
+
+    def __init__(
+        self,
+        *args: Any,
+        socket_options: Sequence[Tuple[int, int, Union[int, bytes]]],
+        **kwargs: Any,
+    ) -> None:
+        self._socket_options = list(socket_options)
+        super().__init__(*args, **kwargs)
+
+    @override
+    def init_poolmanager(
+        self,
+        connections: int,
+        maxsize: int,
+        block: bool = DEFAULT_POOLBLOCK,
+        **pool_kwargs: Any,
+    ) -> None:
+        pool_kwargs.setdefault("socket_options", self._socket_options)
+        super().init_poolmanager(connections, maxsize, block=block, **pool_kwargs)
+
+    @override
+    def proxy_manager_for(self, proxy: str, **proxy_kwargs: Any) -> Any:
+        proxy_kwargs.setdefault("socket_options", self._socket_options)
+        return super().proxy_manager_for(proxy, **proxy_kwargs)
+
+
 class Client:
     def __init__(
         self,
@@ -552,6 +674,25 @@ class Client:
         session.verify = self.tls_verification
         session.cert = client_cert
         session.headers.update({"User-agent": self.get_user_agent()})
+        # Enable TCP keep-alive and allow one transparent retry if a pooled
+        # connection is dropped while idle, without retrying read timeouts or
+        # partial responses.
+        retry = _StaleConnectionRetry(
+            total=1,
+            connect=0,
+            read=False,
+            redirect=False,
+            status=0,
+            other=0,
+            allowed_methods=None,
+            raise_on_status=False,
+        )
+        adapter = _KeepAliveHTTPAdapter(
+            max_retries=retry,
+            socket_options=_get_keepalive_socket_options(),
+        )
+        session.mount("http://", adapter)
+        session.mount("https://", adapter)
         self.session = session
 
     def get_user_agent(self) -> str:
@@ -600,9 +741,6 @@ class Client:
 
         req_files = [(f.name, f) for f in files]
 
-        self.ensure_session()
-        assert self.session is not None
-
         query_state: Dict[str, Any] = {
             "had_error_retry": False,
             "request": request,
@@ -637,6 +775,9 @@ class Client:
                     print("Failed!")
 
         while True:
+            self.ensure_session()
+            assert self.session is not None
+
             try:
                 kwarg = "params" if method == "GET" else "data"
 
@@ -678,6 +819,10 @@ class Client:
                     end_error_retry(False)
                     raise
             except requests.exceptions.ConnectionError as e:
+                if self.session is not None:
+                    self.session.close()
+                    self.session = None
+
                 if not self.has_connected:
                     # If we have never successfully connected to the server, don't
                     # go into retry logic, because the most likely scenario here is
