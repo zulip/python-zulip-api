@@ -39,7 +39,7 @@ class ConnectFourBotHandler(GameAdapter):
     """
     Bot that uses the Game Adapter class
     to allow users to play other users
-    or the comptuer in a game of Connect
+    or the computer in a game of Connect
     Four
     """
 

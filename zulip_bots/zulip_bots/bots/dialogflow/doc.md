@@ -21,4 +21,4 @@ For example: `@weather What is the weather today?`
 When creating your DialogFlow bot, please consider these things:
 
 - Empty input will not be sent to the bot.
-- Only text can be sent to, and recieved from the bot.
+- Only text can be sent to, and received from the bot.
