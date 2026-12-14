@@ -143,12 +143,15 @@ def load_config_options(config_path: Optional[str]) -> GoogleCalendarOptions:
         logging.exception("Error reading config file %s", config_path)
 
     section = "google-calendar"
-    config_values = {}
+    config_values: Dict[str, Any] = {}
     if section in config:
-        for key, value in config[section].items():
+        for key in config[section]:
             if key in valid_keys:
-                expected_type = GoogleCalendarOptions.__annotations__[key]
-                config_values[key] = True if expected_type == bool else expected_type(value)
+                # Parse int and bool options; the others are strings.
+                get_value = {int: config.getint, bool: config.getboolean}.get(
+                    GoogleCalendarOptions.__annotations__[key], config.get
+                )
+                config_values[key] = get_value(section, key)
                 logging.info("Setting key: %s to %s", key, config_values[key])
             else:
                 logging.warning(
