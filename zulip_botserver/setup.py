@@ -35,7 +35,6 @@ setup(
             "zulip-botserver=zulip_botserver.server:main",
         ],
     },
-    test_suite="tests",
     package_data={"zulip_botserver": ["py.typed"]},
     install_requires=[
         "zulip",
