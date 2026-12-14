@@ -139,9 +139,9 @@ parser.add_argument(
     "-f",
     "--format-message",
     help=(
-        "A Python f-string to use to format the markdown message template. "
+        "A Python format string to use as the markdown message template. "
         "This option overrides the default message template. "
-        "The f-string can use the following variables: "
+        "The format string can use the following variables: "
         "start, end, title, description, calendar_link, location, google_meet_link. "
         "Note that the title, description, location, and google_meet_link variables are optional "
         "for Google Calendar events, and hence may be empty. "
