@@ -1,7 +1,5 @@
 setuptools
-crayons
 twine
-mock
 pytest
 pytest-cov
 ruff~=0.2.2
