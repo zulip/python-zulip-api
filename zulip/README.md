@@ -11,9 +11,9 @@ recommend installing version 0.6.4.
 
 #### Installing
 
-This package uses setuptools, so you can just run:
+Install the package from PyPI with:
 
-    python setup.py install
+    pip install zulip
 
 #### Using the API
 
