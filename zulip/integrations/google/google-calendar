@@ -194,7 +194,9 @@ def get_credentials() -> Credentials:
     needing to be refreshed using the refresh token.
     """
     try:
-        fetch_creds = runpy.run_path("./get-google-credentials")["get_credentials"]
+        fetch_creds = runpy.run_path(
+            os.path.join(os.path.dirname(os.path.realpath(__file__)), "get-google-credentials")
+        )["get_credentials"]
         return fetch_creds(
             calendar_options.tokens_path,
             calendar_options.client_secret_path,
