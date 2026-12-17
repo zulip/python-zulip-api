@@ -1,7 +1,7 @@
 # idonethis bot
 
 The idonethis bot is a Zulip bot which allows interaction with [idonethis](https://idonethis.com/)
-through Zulip. It can peform actions such as viewing teams, list entries and creating entries.
+through Zulip. It can perform actions such as viewing teams, list entries and creating entries.
 
 To use the bot simply @-mention the bot followed by a specific command. See the usage section
 below for a list of available commands.
