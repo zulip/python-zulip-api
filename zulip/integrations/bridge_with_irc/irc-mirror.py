@@ -32,7 +32,7 @@ if __name__ == "__main__":
         argparse.ArgumentParser(usage=usage), allow_provisioning=True
     )
     parser.add_argument("--irc-server", default=None)
-    parser.add_argument("--port", default=6667)
+    parser.add_argument("--port", type=int, default=6667)
     parser.add_argument("--nick-prefix", default=None)
     parser.add_argument("--channel", default=None)
     parser.add_argument("--stream", default="general")
