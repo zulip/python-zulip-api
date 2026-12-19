@@ -27,6 +27,7 @@ class IRCBot(irc.bot.SingleServerIRCBot):
         self.topic = topic
         self.IRC_DOMAIN = server
         self.nickserv_password = nickserv_password
+        self.forwarding_process: Optional[mp.Process] = None
         # Make sure the bot is subscribed to the stream
         self.check_subscription_or_die()
         # Initialize IRC bot after proper connection to Zulip server has been confirmed.
@@ -91,6 +92,14 @@ class IRCBot(irc.bot.SingleServerIRCBot):
 
         z2i = mp.Process(target=self.zulip_client.call_on_each_message, args=(forward_to_irc,))
         z2i.start()
+        self.forwarding_process = z2i
+
+    def on_disconnect(self, c: ServerConnection, e: Event) -> None:
+        # The forwarder holds the old IRC connection. A new welcome starts its replacement.
+        if self.forwarding_process is not None:
+            self.forwarding_process.terminate()
+            self.forwarding_process.join()
+            self.forwarding_process = None
 
     def on_privmsg(self, c: ServerConnection, e: Event) -> None:
         content = e.arguments[0]
