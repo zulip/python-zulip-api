@@ -110,7 +110,7 @@ def parse_config_file(config_file_path: str) -> configparser.ConfigParser:
 
 
 def load_lib_modules(available_bots: List[str]) -> Dict[str, ModuleType]:
-    bots_lib_module = {}
+    bots_lib_module: Dict[str, ModuleType] = {}
     for bot in available_bots:
         try:
             if bot.endswith(".py") and os.path.isfile(bot):
@@ -120,17 +120,30 @@ def load_lib_modules(available_bots: List[str]) -> Dict[str, ModuleType]:
                 lib_module = import_module(module_name)
             bots_lib_module[bot] = lib_module
         except ImportError:
-            _, bots_lib_module[bot] = import_module_from_zulip_bot_registry(bot)
-            if bots_lib_module[bot] is None:
-                error_message = (
-                    f'Error: Bot "{bot}" doesn\'t exist. Please make sure '
-                    "you have set up the botserverrc file correctly.\n"
+            if not bot.endswith(".py"):
+                if "" not in sys.path and os.getcwd() not in sys.path:
+                    sys.path.append("")
+                try:
+                    bots_lib_module[bot] = import_module(bot)
+                    continue
+                except ImportError:
+                    pass
+            _, registry_module = import_module_from_zulip_bot_registry(bot)
+            if registry_module is not None:
+                bots_lib_module[bot] = registry_module
+                continue
+            error_message = (
+                f'Error: Bot "{bot}" doesn\'t exist. Please make sure '
+                "you have set up the botserverrc file correctly.\n"
+                "If you are using a custom bot, ensure that the directory containing "
+                "your bot module is in PYTHONPATH, or specify the path to the bot's "
+                ".py file in your botserverrc file or ZULIP_BOTSERVER_CONFIG.\n"
+            )
+            if bot == "api":
+                error_message += (
+                    "Did you forget to specify the bot you want to run with -b <botname> ?"
                 )
-                if bot == "api":
-                    error_message += (
-                        "Did you forget to specify the bot you want to run with -b <botname> ?"
-                    )
-                sys.exit(error_message)
+            sys.exit(error_message)
     return bots_lib_module
 
 
