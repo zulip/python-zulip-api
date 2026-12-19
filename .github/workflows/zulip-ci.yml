@@ -38,6 +38,16 @@ jobs:
             os: noble
             legacy_client_interface: "8"
             server_version: refs/tags/8.5
+          # Debian 13 ships with Python 3.13.5.
+          - docker_image: zulip/ci:trixie
+            name: Debian 13 (Python 3.13, backend)
+            os: trixie
+            server_version: refs/tags/12.7
+          # Ubuntu 26.04 ships with Python 3.14.4.
+          - docker_image: zulip/ci:resolute
+            name: Ubuntu 26.04 (Python 3.14, backend)
+            os: resolute
+            server_version: refs/tags/13.5
 
     runs-on: ubuntu-latest
     name: ${{ matrix.name }} (Zulip ${{matrix.server_version}})
@@ -85,7 +95,14 @@ jobs:
         run: |
           cd server
           source tools/ci/activate-venv
-          ./tools/test-api
+          # Python 3.14 changed the default multiprocessing start method
+          # on Linux from fork to forkserver. Switch to fork for every
+          # Python process test-api starts, including the development
+          # server. Drop this once the export works under forkserver.
+          fork_dir="$(mktemp -d)"
+          echo 'import multiprocessing; multiprocessing.set_start_method("fork")' \
+            > "$fork_dir/sitecustomize.py"
+          PYTHONPATH="$fork_dir" ./tools/test-api
         env:
           LEGACY_CLIENT_INTERFACE_FROM_SERVER_DOCS_VERSION: ${{ matrix.legacy_client_interface }}
 
