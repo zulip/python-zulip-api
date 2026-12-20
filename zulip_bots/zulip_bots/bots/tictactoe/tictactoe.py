@@ -110,27 +110,14 @@ class TicTacToeModel:
                 board[row][col] = 2
             return board
 
-        # This logic is used on all other moves.
-        # First I'll check if the computer can win in the next move. If so, that's where the computer will play.
-        # The check is done by replacing the blank locations with o's and seeing if the computer would win in each case.
-        for row, col in blank_locations:
-            my_board[row][col] = 2
-            if self.contains_winning_move(my_board):
-                board[row][col] = 2
-                return board
-            else:
-                my_board[row][col] = 0  # Revert if not winning
-
-        # If the computer can't immediately win, it wants to make sure the user can't win in their next move, so it
-        # checks to see if the user needs to be blocked.
-        # The check is done by replacing the blank locations with x's and seeing if the user would win in each case.
-        for row, col in blank_locations:
-            my_board[row][col] = 1
-            if self.contains_winning_move(my_board):
-                board[row][col] = 2
-                return board
-            else:
-                my_board[row][col] = 0  # Revert if not winning
+        # Try to win as O before blocking a winning move by X.
+        for token in (2, 1):
+            for row, col in blank_locations:
+                my_board[row][col] = token
+                if self.contains_winning_move(my_board):
+                    board[row][col] = 2
+                    return board
+                my_board[row][col] = 0
 
         # Assuming nobody will win in their next move, now I'll find the best place for the computer to win.
         for row, col in blank_locations:
@@ -143,33 +130,14 @@ class TicTacToeModel:
                 board[row][col] = 2
                 return board
 
-        # If no move has been made, choose a random blank location. If smarter is True, the computer will choose a
-        # random blank location from a set of better locations to play. These locations are determined by seeing if
-        # there are two blanks and an 2 in each row, column, and diagonal (done in two_blanks).
-        # If smarter is False, all blank locations can be chosen.
+        # Prefer squares that can extend an existing line of Os.
+        preferred = set()
         if self.smarter:
-            blanks: Any = []
             for triplet in self.triplets:
-                result = self.two_blanks(triplet, board)
-                if result:
-                    blanks = blanks + result
-            blank_set = set(blanks)
-            blank_list = list(blank_set)
-            if blank_list == []:
-                location = random.choice(blank_locations)  # noqa: S311
-            else:
-                location = random.choice(blank_list)  # noqa: S311
-            row = location[0]
-            col = location[1]
-            board[row][col] = 2
-            return board
-
-        else:
-            location = random.choice(blank_locations)  # noqa: S311
-            row = location[0]
-            col = location[1]
-            board[row][col] = 2
-            return board
+                preferred.update(self.two_blanks(triplet, board))
+        row, col = random.choice(list(preferred) or blank_locations)  # noqa: S311
+        board[row][col] = 2
+        return board
 
     def is_valid_move(self, move: str) -> bool:
         """Checks the validity of the coordinate input passed in to make sure it's not out-of-bounds (ex. 5, 5)"""
