@@ -13,7 +13,7 @@ class TestWeatherBot(BotTestCase, DefaultTests):
             This bot returns weather info for specified city.
             You specify city in the following format:
             city, state/country
-            state and country parameter is optional(useful when there are many cities with the same name)
+            state and country parameters are optional (useful when there are many cities with the same name)
             For example:
             @**Weather Bot** Portland
             @**Weather Bot** Portland, Me
