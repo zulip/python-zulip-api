@@ -58,7 +58,6 @@ module = [
     "oauth2client.*",
     "pysvn.*",
     "scripts.*",
-    "setuptools.*",
     "simple_salesforce.*",
     "slack_sdk.*",
     "sleekxmpp.*",
