@@ -13,7 +13,7 @@ from zulip_bots.bots.salesforce.utils import commands, default_query, link_query
 from zulip_bots.lib import AbstractBotHandler
 
 base_help_text = """Salesforce bot
-This bot can do simple salesforce query requests
+This bot can do simple Salesforce query requests
 **All commands must be @-mentioned to the bot.**
 Commands:
 {}
@@ -122,7 +122,7 @@ def get_salesforce_link_details(link: str, sf: Any) -> str:
     re_id = re.compile("/[A-Za-z0-9]{18}")
     re_id_res = re_id.search(link)
     if re_id_res is None:
-        return "Invalid salesforce link"
+        return "Invalid Salesforce link"
     id = re_id_res.group().strip("/")
     for object_type in object_types.values():
         res = sf.query(link_query.format(object_type["fields"], object_type["table"], id))

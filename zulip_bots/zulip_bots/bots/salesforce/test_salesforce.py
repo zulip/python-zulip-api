@@ -45,7 +45,7 @@ def mock_salesforce_commands_types() -> Iterator[None]:
 mock_config = {"username": "name@example.com", "password": "foo", "security_token": "abcdefg"}
 
 help_text = """Salesforce bot
-This bot can do simple salesforce query requests
+This bot can do simple Salesforce query requests
 **All commands must be @-mentioned to the bot.**
 Commands:
 **find contact <name> [arguments]**: finds contacts
@@ -179,7 +179,7 @@ class TestSalesforceBot(BotTestCase, DefaultTests):
         self._test(
             "test_one_result",
             "https://login.salesforce.com/foo/bar/1c3e5g7$i9k1m3o5q7",
-            "Invalid salesforce link",
+            "Invalid Salesforce link",
         )
 
     def test_link_no_results(self) -> None:
