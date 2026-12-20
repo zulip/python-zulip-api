@@ -33,7 +33,7 @@ class XkcdHandler:
             - @mention-bot latest -> To fetch the latest comic strip from xkcd.
             - @mention-bot random -> To fetch a random comic strip from xkcd.
             - @mention-bot <comic_id> -> To fetch a comic strip based on
-            `<comic_id>`, e.g `@mention-bot 1234`.
+            `<comic_id>`, e.g. `@mention-bot 1234`.
             """
 
     def handle_message(self, message: Dict[str, str], bot_handler: AbstractBotHandler) -> None:
@@ -66,7 +66,7 @@ def get_xkcd_bot_response(message: Dict[str, str], quoted_name: str) -> str:
         f"\n* `{quoted_name} latest` to fetch the latest comic strip from xkcd."
         f"\n* `{quoted_name} random` to fetch a random comic strip from xkcd."
         f"\n* `{quoted_name} <comic id>` to fetch a comic strip based on `<comic id>` "
-        f"e.g `{quoted_name} 1234`."
+        f"e.g. `{quoted_name} 1234`."
     )
 
     try:
