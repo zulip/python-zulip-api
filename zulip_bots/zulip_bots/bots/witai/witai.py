@@ -13,7 +13,8 @@ class WitaiHandler:
     def usage(self) -> str:
         return """
         Wit.ai bot uses pywit API to interact with Wit.ai. In order to use
-        Wit.ai bot, `witai.conf` must be set up. See `doc.md` for more details.
+        Wit.ai bot, `witai.conf` must be set up. For more details, see
+        https://github.com/zulip/python-zulip-api/blob/main/zulip_bots/zulip_bots/bots/witai/doc.md
         """
 
     def initialize(self, bot_handler: AbstractBotHandler) -> None:

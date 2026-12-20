@@ -34,7 +34,10 @@ class TrelloHandler:
         )
 
         if test_query_response.text == "invalid key":
-            bot_handler.quit("Invalid Credentials. Please see doc.md to find out how to get them.")
+            bot_handler.quit(
+                "Invalid Credentials. To find out how to get them, see "
+                "https://github.com/zulip/python-zulip-api/blob/main/zulip_bots/zulip_bots/bots/trello/doc.md"
+            )
 
     def usage(self) -> str:
         return """

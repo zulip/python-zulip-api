@@ -150,7 +150,8 @@ class JiraHandler:
     def usage(self) -> str:
         return """
         Jira Bot uses the Jira REST API to interact with Jira. In order to use
-        Jira Bot, `jira.conf` must be set up. See `doc.md` for more details.
+        Jira Bot, `jira.conf` must be set up. For more details, see
+        https://github.com/zulip/python-zulip-api/blob/main/zulip_bots/zulip_bots/bots/jira/doc.md
         """
 
     def initialize(self, bot_handler: AbstractBotHandler) -> None:

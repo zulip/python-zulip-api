@@ -27,7 +27,8 @@ class LinkShortenerHandler:
         try:
             if self.is_invalid_token_error(test_request_data):
                 bot_handler.quit(
-                    "Invalid key. Follow the instructions in doc.md for setting API key."
+                    "Invalid key. To set an API key, follow the instructions at "
+                    "https://github.com/zulip/python-zulip-api/blob/main/zulip_bots/zulip_bots/bots/link_shortener/doc.md"
                 )
         except KeyError:
             pass

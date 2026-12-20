@@ -21,7 +21,8 @@ class FrontHandler:
     def usage(self) -> str:
         return """
             Front Bot uses the Front REST API to interact with Front. In order to use
-            Front Bot, `front.conf` must be set up. See `doc.md` for more details.
+            Front Bot, `front.conf` must be set up. For more details, see
+            https://github.com/zulip/python-zulip-api/blob/main/zulip_bots/zulip_bots/bots/front/doc.md
             """
 
     def initialize(self, bot_handler: AbstractBotHandler) -> None:

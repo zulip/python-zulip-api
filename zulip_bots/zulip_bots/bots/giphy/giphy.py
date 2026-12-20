@@ -40,7 +40,8 @@ class GiphyHandler:
             if data.status_code == 403:
                 error_message += (
                     "This is likely due to an invalid key.\n"
-                    "Follow the instructions in doc.md for setting an API key."
+                    "To set an API key, follow the instructions at "
+                    "https://github.com/zulip/python-zulip-api/blob/main/zulip_bots/zulip_bots/bots/giphy/doc.md"
                 )
             raise ConfigValidationError(error_message) from e
 
