@@ -1,41 +1,82 @@
 # Baremetrics bot
 
-The Baremetrics bot is a Zulip bot that gives updates about customer behavior, financial performance, and
-analytics for an organization using the [Baremetrics](https://baremetrics.com/) API.
-
-To use the Baremetrics bot, you can simply call it with `@<botname>` followed
-by a command, like so:
-
-```
-@Baremetrics help
-```
+The Baremetrics bot shows data from your [Baremetrics](https://baremetrics.com/)
+account in Zulip: your account details, and the sources, plans, customers
+and subscriptions Baremetrics tracks. It can also create plans.
 
 ## Setup
 
-Before usage, you will need to configure the bot by putting the value of the `<api_key>` in the config file.
-To do this, follow the given steps:
+1. Log in to Baremetrics, open the
+   [API settings](https://app.baremetrics.com/settings/api), and copy your
+   **Live API Key**.
+2. Save it in a file named `baremetrics.conf`:
 
-1. Login at [Baremetrics Console](https://app.baremetrics.com/settings/api).
-2. Note the `Live API Key`.
-3. Open up `zulip_bots/bots/baremetrics/baremetrics.conf` in an editor and
-   change the value of the `<api_key>` attribute to the noted `Live API Key`.
+    ```
+    [baremetrics]
+    api_key = <your Live API Key>
+    ```
 
-## Developer Notes
+3. Run the bot as described in
+   [Running a bot](https://zulip.com/help/running-bots#running-a-bot),
+   passing that file with `--bot-config-file`:
 
-Be sure to add the command and its description to their respective lists (named `commands` and `descriptions`)
-so that it can be displayed with the other available commands using `@<botname> list-commands`. Also modify
-the `test_list_commands_command` in `test_baremetrics.py`.
+    ```
+    zulip-run-bot baremetrics --config-file ~/path/to/zuliprc --bot-config-file ~/path/to/baremetrics.conf
+    ```
 
-## Links
-
- - [Baremetrics](https://baremetrics.com/)
- - [Baremetrics Developer API](https://developers.baremetrics.com/reference)
- - [Baremetrics Dashboard](https://app.baremetrics.com/setup)
+When it starts, the bot checks the key with Baremetrics, and quits if
+Baremetrics doesn't recognize it.
 
 ## Usage
 
-`@Baremetrics list-commands` - This command gives a list of all available commands along with short
-short descriptions.
+Start your message with a mention of the bot, followed by a command:
 
-Example:
-![](assets/list-commands.png)
+```
+@baremetrics <command>
+```
+
+`baremetrics` stands for the bot's name: use the name you gave it.
+
+| Command | What it does |
+| ------- | ------------ |
+| `help` | Describe the bot. |
+| `list-commands` | List these commands. |
+| `account-info` | Show your account's ID, company and default currency. |
+| `list-sources` | List your sources, with their IDs. |
+| `list-plans <source_id>` | List a source's plans. |
+| `list-customers <source_id>` | List a source's customers. |
+| `list-subscriptions <source_id>` | List a source's subscriptions. |
+| `create-plan <source_id> <oid> <name> <currency> <amount> <interval> <interval_count>` | Create a plan in a source. |
+
+### Example
+
+```
+@baremetrics account-info
+```
+
+The bot replies:
+
+```
+Your account information:
+Id: 376418
+Company: NA
+Default Currency: United States Dollar
+```
+
+## Notes
+
+* If a command needs a source ID and you leave it out, the bot replies
+  `Missing Params.`; for anything it doesn't know, it replies
+  `Invalid Command.`
+* `create-plan` takes exactly seven values, in the order shown, which the
+  bot passes to the Baremetrics API as they are.
+
+## Adding a command
+
+Add the command and its description to `self.commands` and
+`self.descriptions` in `baremetrics.py`, so that `list-commands` shows it,
+and update `test_list_commands_command` in `test_baremetrics.py`.
+
+## Links
+
+* [Baremetrics API reference](https://developers.baremetrics.com/reference)
