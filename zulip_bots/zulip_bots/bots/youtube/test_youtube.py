@@ -19,9 +19,9 @@ class TestYoutubeBot(BotTestCase, DefaultTests):
     help_content = (
         "*Help for YouTube bot* :robot_face: : \n\n"
         "The bot responds to messages starting with @mention-bot.\n\n"
-        "`@mention-bot <search terms>` will return top Youtube video for the given `<search term>`.\n"
-        "`@mention-bot top <search terms>` also returns the top Youtube result.\n"
-        "`@mention-bot list <search terms>` will return a list Youtube videos for the given <search term>.\n \n"
+        "`@mention-bot <search terms>` will return the top YouTube video for the given `<search term>`.\n"
+        "`@mention-bot top <search terms>` also returns the top YouTube result.\n"
+        "`@mention-bot list <search terms>` will return a list of YouTube videos for the given <search term>.\n \n"
         "Example:\n"
         " * @mention-bot funny cats\n"
         " * @mention-bot list funny dogs"
@@ -35,7 +35,7 @@ class TestYoutubeBot(BotTestCase, DefaultTests):
 
     def test_single(self) -> None:
         bot_response = (
-            "Here is what I found for `funny cats` : \n"
+            "Here is what I found for `funny cats`:\n"
             "Cats are so funny you will die laughing - "
             "Funny cat compilation - [Watch now](https://www.youtube.com/watch?v=5dsGWM5XGdg)"
         )
@@ -68,7 +68,7 @@ class TestYoutubeBot(BotTestCase, DefaultTests):
         StubBotHandler()
 
         bot_response = (
-            "Here is what I found for `marvel` : "
+            "Here is what I found for `marvel`:"
             "\n * Marvel Studios' Avengers: Infinity War Official Trailer - [Watch now](https://www.youtube.com/watch/6ZfuNTqbHE8)"
             "\n * Marvel Studios' Black Panther - Official Trailer - [Watch now](https://www.youtube.com/watch/xjDjIWPwcPU)"
             "\n * MARVEL RISING BEGINS! | The Next Generation of Marvel Heroes (EXCLUSIVE) - [Watch now](https://www.youtube.com/watch/6HTPCTtkWoA)"
@@ -83,7 +83,7 @@ class TestYoutubeBot(BotTestCase, DefaultTests):
 
     def test_noresult(self) -> None:
         bot_response = (
-            "Oops ! Sorry I couldn't find any video for  `somethingrandomwithnoresult` "
+            "Oops! Sorry, I couldn't find any video for `somethingrandomwithnoresult` "
             ":slightly_frowning_face:"
         )
 
@@ -108,5 +108,5 @@ class TestYoutubeBot(BotTestCase, DefaultTests):
             "requests.get", side_effect=ConnectionError()
         ), patch("logging.exception"):
             self.verify_reply(
-                "Wow !", "Uh-Oh, couldn't process the request right now.\nPlease again later"
+                "Wow !", "Uh-Oh, couldn't process the request right now.\nPlease try again later."
             )

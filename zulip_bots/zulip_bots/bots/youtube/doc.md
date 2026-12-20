@@ -1,65 +1,76 @@
 # YouTube bot
 
-The YouTube bot is a Zulip bot that can search for videos from [YouTube](https://www.youtube.com/).
-
-To use the YouTube bot, you can simply call it with `@YouTube` followed
-by a keyword(s), like so:
-
-```
-@YouTube funny cats
-```
+The YouTube bot searches [YouTube](https://www.youtube.com/) and replies
+with a link to the top video, or a list of videos, for the words you send
+it.
 
 ## Setup
 
-Before starting you will need a Developer's API key to run the bot.
-To obtain a API key, follow the following steps :
+1. Get a YouTube Data API key, as described in Google's
+   [YouTube Data API authentication](https://developers.google.com/youtube/data/guides/authentication)
+   guide: in the [Google Cloud console](https://console.cloud.google.com/),
+   create or select a project, enable the
+   [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com),
+   then select **Create credentials** → **API key** on the project's
+   **Credentials** page.
+2. Save it in a file named `youtube.conf`, with the other two settings:
 
- 1. Create a project in the [Google Developers Console](https://console.developers.google.com/)
+    ```
+    [youtube]
+    key = <your API key>
+    number_of_results = 5
+    video_region = US
+    ```
 
- 2. Open the [API Library](https://console.developers.google.com/apis/library?project=_)
-    in the Google Developers Console. If prompted, select a project or create a new one.
-    In the list of APIs, select `Youtube Data API v3` and  make sure it is enabled .
+    * `number_of_results` is how many videos the `list` command shows.
+    * `video_region` is a two-letter country code, such as `US` or `IN`:
+      the bot searches YouTube as viewers in that country see it.
 
- 3. Open the [Credentials](https://console.developers.google.com/apis/credentials?project=_) page.
+3. Run the bot as described in
+   [Running a bot](https://zulip.com/help/running-bots#running-a-bot),
+   passing that file with `--bot-config-file`:
 
- 4. In the Credentials page , select *Create Credentials > API key*
+    ```
+    zulip-run-bot youtube --config-file ~/path/to/zuliprc --bot-config-file ~/path/to/youtube.conf
+    ```
 
- 5. Open `zulip_bots/bots/youtube/youtube.conf` in an editor and
-    and change the value of the `key` attribute to the API key
-    you generated above.
-
- 6. And that's it ! See Configuration section on configuring the bot.
-
-## Configuration
-
-This section explains the usage of options `youtube.conf` file in configuring the bot.
- - `key` - Used for setting the API key. See the above section on setting up the bot.
-
- - `number_of_results` - The maximum number of videos to show when searching
-   for a list of videos with the `@YouTube list <keyword>` command.
-
- - `video_region` - The location to be used for searching.
-   The bot shows only the videos that are available in the given `<video_region>`
-
-Run this bot as described in [here](https://zulip.com/api/running-bots#running-a-bot).
+When it starts, the bot runs a test search, and exits with an error if
+YouTube rejects the key.
 
 ## Usage
 
-1. `@YouTube <keyword>`
-  - This command search YouTube with the given keyword and gives the top result of the search.
-    This can also be done with the command `@YouTube top <keyword>`
-  - Example usage: `@YouTube funny cats` , `@YouTube top funny dogs`
-    ![](/static/generated/bots/youtube/assets/youtube-search.png)
+Start your message with a mention of the bot, followed by the words to
+search for:
 
-2. `@YouTube list <keyword>`
-  - This command search YouTube with the given keyword and gives a list of videos associated with the keyword.
-  - Example usage: `@YouTube list origami`
-    ![](/static/generated/bots/youtube/assets/youtube-list.png)
+```
+@youtube <words>
+```
 
-2. If a video can't be found for a given keyword, the bot will
-   respond with an error message
-   ![](/static/generated/bots/youtube/assets/youtube-not-found.png)
+`youtube` stands for the bot's name: use the name you gave it.
 
-3. If there's a error while searching, the bot will respond with an
-   error message
-   ![](/static/generated/bots/youtube/assets/youtube-error.png)
+| Message | What the bot does |
+| ------- | ----------------- |
+| `@youtube <words>` | Link to the top video. |
+| `@youtube top <words>` | The same. |
+| `@youtube list <words>` | List the top videos, up to `number_of_results`. |
+| `@youtube help` | Describe these commands. |
+
+### Example
+
+```
+@youtube funny cats
+```
+
+The bot replies "Here is what I found for `funny cats`:", then the top
+video's title and a "Watch now" link to it, which Zulip shows as a
+preview. With `list`, each video gets a line with its title and a "Watch
+now" link, without previews.
+
+## Notes
+
+* If YouTube finds no videos, the bot says it couldn't find any. If it
+  can't reach YouTube, or YouTube returns an error, it says it couldn't
+  process the request.
+* By default, a Google project can make 100 YouTube searches a day, and
+  each reply, like the bot's check when it starts, is one search. See
+  Google's [quota costs](https://developers.google.com/youtube/data/determine_quota_cost).

@@ -13,16 +13,16 @@ class YoutubeHandler:
     def usage(self) -> str:
         return """
             This plugin will allow users to search
-            for a given search term on Youtube.
+            for a given search term on YouTube.
             Use '@mention-bot help' to get more information on the bot usage.
             """
 
     help_content = (
         "*Help for YouTube bot* :robot_face: : \n\n"
         "The bot responds to messages starting with @mention-bot.\n\n"
-        "`@mention-bot <search terms>` will return top Youtube video for the given `<search term>`.\n"
-        "`@mention-bot top <search terms>` also returns the top Youtube result.\n"
-        "`@mention-bot list <search terms>` will return a list Youtube videos for the given <search term>.\n \n"
+        "`@mention-bot <search terms>` will return the top YouTube video for the given `<search term>`.\n"
+        "`@mention-bot top <search terms>` also returns the top YouTube result.\n"
+        "`@mention-bot list <search terms>` will return a list of YouTube videos for the given <search term>.\n \n"
         "Example:\n"
         " * @mention-bot funny cats\n"
         " * @mention-bot list funny dogs"
@@ -37,7 +37,7 @@ class YoutubeHandler:
             assert e.response is not None
             if e.response.json()["error"]["errors"][0]["reason"] == "keyInvalid":
                 bot_handler.quit(
-                    "Invalid key.Follow the instructions in doc.md for setting API key."
+                    "Invalid key. Follow the instructions in doc.md for setting an API key."
                 )
             else:
                 raise
@@ -112,14 +112,12 @@ def get_bot_response(
             return YoutubeHandler.help_content
 
     except (ConnectionError, HTTPError):
-        return "Uh-Oh, couldn't process the request right now.\nPlease again later"
+        return "Uh-Oh, couldn't process the request right now.\nPlease try again later."
 
-    reply = "Here is what I found for `" + query + "` : "
+    reply = "Here is what I found for `" + query + "`:"
 
     if len(video_list) == 0:
-        return (
-            "Oops ! Sorry I couldn't find any video for  `" + query + "` :slightly_frowning_face:"
-        )
+        return "Oops! Sorry, I couldn't find any video for `" + query + "` :slightly_frowning_face:"
     elif len(video_list) == 1:
         return (
             reply
