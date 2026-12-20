@@ -7,7 +7,6 @@ from zulip_bots.test_lib import BotTestCase, DefaultTests
 class TestTicTacToeBot(BotTestCase, DefaultTests):
     bot_name = "tictactoe"
 
-    # FIXME: Add tests for computer moves
     # FIXME: Add test lib for game_handler
 
     # Tests for TicTacToeModel functions
@@ -15,6 +14,24 @@ class TestTicTacToeBot(BotTestCase, DefaultTests):
     # When running the tests, many of the failures involved current_board. This
     # may need to be initialized prior to the constructor initialization in order to
     # avoid these errors.
+
+    def test_computer_wins_before_blocking(self) -> None:
+        model, _ = self._get_game_handlers()
+        game = model([[1, 1, 0], [2, 2, 0], [1, 0, 0]])
+        game.make_move("", 1, computer_move=True)
+        self.assertEqual(game.current_board, [[1, 1, 0], [2, 2, 2], [1, 0, 0]])
+
+    def test_computer_blocks_immediate_win(self) -> None:
+        model, _ = self._get_game_handlers()
+        game = model([[1, 1, 0], [0, 2, 0], [0, 0, 0]])
+        game.make_move("", 1, computer_move=True)
+        self.assertEqual(game.current_board, [[1, 1, 2], [0, 2, 0], [0, 0, 0]])
+
+    def test_computer_falls_back_to_only_empty_square(self) -> None:
+        model, _ = self._get_game_handlers()
+        game = model([[1, 2, 1], [1, 2, 2], [2, 1, 0]])
+        game.make_move("", 1, computer_move=True)
+        self.assertEqual(game.current_board, [[1, 2, 1], [1, 2, 2], [2, 1, 2]])
 
     def test_get_value(self) -> None:
         board = [[0, 1, 0], [0, 0, 0], [0, 0, 2]]
