@@ -93,7 +93,7 @@ def get_bot_converter_response(message: Dict[str, str], bot_handler: AbstractBot
             if not uf_to_std:
                 results.append("`" + unit_from + "` is not a valid unit. " + utils.QUICK_HELP)
             if not ut_to_std:
-                results.append("`" + unit_to + "` is not a valid unit." + utils.QUICK_HELP)
+                results.append("`" + unit_to + "` is not a valid unit. " + utils.QUICK_HELP)
             if not uf_to_std or not ut_to_std:
                 continue
 
