@@ -41,7 +41,7 @@ class TestConverterBot(BotTestCase, DefaultTests):
             (
                 "2 kilometer foo",
                 "`foo` is not a valid unit."
-                "Enter `@convert help` for help on using the converter.\n",
+                " Enter `@convert help` for help on using the converter.\n",
             ),
         ]
         self.verify_dialog(dialog)
