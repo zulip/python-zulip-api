@@ -89,7 +89,11 @@ class IRCBot(irc.bot.SingleServerIRCBot):
             for line in msg["content"].split("\n"):
                 send(line)
 
-        z2i = mp.Process(target=self.zulip_client.call_on_each_message, args=(forward_to_irc,))
+        # The callback closes over the live IRC connection and cannot be pickled
+        # by forkserver (the Linux default since Python 3.14) or spawn.
+        # Fork is unsafe on macOS and unavailable on Windows.
+        ctx = mp.get_context("fork" if sys.platform == "linux" else None)
+        z2i = ctx.Process(target=self.zulip_client.call_on_each_message, args=(forward_to_irc,))
         z2i.start()
 
     def on_privmsg(self, c: ServerConnection, e: Event) -> None:
