@@ -105,7 +105,7 @@ class TestFrontBotWrongTopic(BotTestCase, DefaultTests):
         with self.mock_config_info({"api_key": "TEST"}):
             self.verify_reply(
                 "archive",
-                "No coversation ID found. Please make "
+                "No conversation ID found. Please make "
                 "sure that the name of the topic "
-                "contains a valid coversation ID.",
+                "contains a valid conversation ID.",
             )
