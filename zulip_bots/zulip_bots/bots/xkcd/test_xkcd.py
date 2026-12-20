@@ -56,7 +56,7 @@ class TestXkcdBot(BotTestCase, DefaultTests):
 * `{0} help` to show this help message.
 * `{0} latest` to fetch the latest comic strip from xkcd.
 * `{0} random` to fetch a random comic strip from xkcd.
-* `{0} <comic id>` to fetch a comic strip based on `<comic id>` e.g `{0} 1234`.""".format(
+* `{0} <comic id>` to fetch a comic strip based on `<comic id>` e.g. `{0} 1234`.""".format(
             "@**test-bot**"
         )
         self.verify_reply("", err_txt.format("") + commands)

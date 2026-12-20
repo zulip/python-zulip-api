@@ -1,37 +1,43 @@
-xkcd bot is a Zulip bot that can fetch a comic strip from xkcd. To use
-the xkcd bot, you can simply call it with `@xkcd` followed by a command,
-like so:
+# Zulip xkcd integration
 
-```
-@xkcd <command>
-```
+Get [xkcd](https://xkcd.com/) comics in Zulip! For each comic, the bot
+posts its number, title and image, along with its alt text.
 
-Run this bot as described in [here](https://zulip.com/api/running-bots#running-a-bot).
+{start_tabs}
 
-### Usage
+1. {!create-a-generic-bot.md!}
+   [Download the bot's `zuliprc` file][download-zuliprc].
 
-The xkcd bot has four commands:
+1. Install the `zulip_bots` package:
 
-1. `help` - This command is used to list all commands that can be used
-   with this bot. Example usage: `@xkcd help`:
-   ![](/static/generated/bots/xkcd/assets/xkcd-help.png)
+    ```
+    pip install zulip_bots
+    ```
 
-2. `latest` - This command is used to fetch the latest comic strip from
-   xkcd. Example usage: `@xkcd latest`:
-   ![](/static/generated/bots/xkcd/assets/xkcd-latest.png)
+1. Run the xkcd bot, using the `zuliprc` file you downloaded:
 
-3. `random`- This command is used to fetch a random comic strip from xkcd.
-   Example usage: `@xkcd random`:
-   ![](/static/generated/bots/xkcd/assets/xkcd-random.png)
+    ```
+    zulip-run-bot xkcd --config-file ~/path/to/zuliprc
+    ```
 
-4. `<comic_id>` - To fetch a comic strip based on ID, you can supply the
-   ID to the bot as a parameter (`@xkcd <comic_id>`). For example, if you
-   want to fetch a comic strip with ID 1234, type `@xkcd 1234`:
-   ![](/static/generated/bots/xkcd/assets/xkcd-specific-id.png)
-   If the ID requested doesn't exist, the bot will post a message that
-   the comic strip associated with that ID is not available, like so:
-   ![](/static/generated/bots/xkcd/assets/xkcd-wrong-id.png)
+1. Mention the bot at the start of a message, followed by a
+   [command](#commands), such as `@xkcd latest`.
 
-5. If you type a command that isn't recognized by the bot, it will respond
-   the information printed by the `@xkcd help` command:
-   ![](/static/generated/bots/xkcd/assets/xkcd-wrong-command.png)
+{end_tabs}
+
+{!congrats.md!}
+
+![xkcd bot message](/static/images/integrations/xkcd/001.png)
+
+### Commands
+
+- `latest`: Posts the latest comic.
+- `random`: Posts a random comic.
+- `<number>`: Posts the comic with that number, such as `1234`.
+- `help`: Lists these commands.
+
+### Related documentation
+
+- [Running interactive bots](/help/running-bots)
+
+[download-zuliprc]: /api/api-keys#download-a-zuliprc-file
