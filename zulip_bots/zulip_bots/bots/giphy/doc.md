@@ -1,42 +1,64 @@
 # GIPHY bot
 
-The GIPHY bot is a Zulip bot that can fetch a GIF associated with
-a given keyword from [GIPHY](https://giphy.com/).
-
-To use the GIPHY bot, you can simply call it with `@Giphy` followed
-by a keyword, like so:
-
-```
-@Giphy hello
-```
+The GIPHY bot replies with a GIF from [GIPHY](https://giphy.com/) that
+matches the words you send it.
 
 ## Setup
 
-Before you can proceed further, you'll need to go to the
-[GIPHY Developers](https://developers.giphy.com/), and get a
-GIPHY API key.
+1. Create a GIPHY account, then click **Create an API Key** on the
+   [developer dashboard](https://developers.giphy.com/dashboard/), and copy
+   the key.
+2. Save it in a file named `giphy.conf`:
 
-1. Click on the **Create an App** button on the top right corner.
-2. Click on **Create an App** under the **Your Apps** section.
-3. Enter a name and a description for your app and click on
-   **Create New App**.
-4. And you're done! You should now have a GIPHY API key.
-5. Open up `zulip_bots/bots/giphy/giphy.conf` in an editor and
-   and change the value of the `key` attribute to the API key
-   you generated above.
+    ```
+    [giphy]
+    key = <your GIPHY API key>
+    ```
 
-Run this bot as described in [here](https://zulip.com/api/running-bots#running-a-bot).
+3. Run the bot as described in
+   [Running a bot](https://zulip.com/help/running-bots#running-a-bot),
+   passing that file with `--bot-config-file`:
+
+    ```
+    zulip-run-bot giphy --config-file ~/path/to/zuliprc --bot-config-file ~/path/to/giphy.conf
+    ```
+
+When it starts, the bot checks the key with GIPHY, and exits with an error
+if GIPHY rejects it.
+
+A Zulip server with embedded bots enabled (`EMBEDDED_BOTS_ENABLED`) can
+also run it as an embedded bot. The server asks for the key when you add
+the bot, and checks it the same way.
 
 ## Usage
 
-1. `@Giphy <keyword` - This command will fetch a GIF associated
-   with the given keyword. Example usage: `@Giphy hello`:
-   ![](/static/generated/bots/giphy/assets/giphy-gif-found.png)
+In a channel, start your message with a mention of the bot, followed by the
+words:
 
-2. If a GIF can't be found for a given keyword, the bot will
-   respond with an error message:
-   ![](/static/generated/bots/giphy/assets/giphy-gif-not-found.png)
+```
+@giphy <words>
+```
 
-3. If there's a connection error, the bot will respond with an
-   error message:
-   ![](/static/generated/bots/giphy/assets/giphy-connection-error.png)
+In a direct message with the bot, leave out the mention: an embedded bot
+reads it as part of the text. `giphy` stands for the bot's name: use the
+name you gave it.
+
+### Example
+
+```
+@giphy hello
+```
+
+The bot replies with a link to a GIF, which Zulip shows as a preview, and
+the "Powered by GIPHY" mark.
+
+## Notes
+
+* The bot uses GIPHY's translate endpoint, which picks one GIF for the
+  words you send.
+* A mention with no words gets a random GIF.
+* If GIPHY has no GIF for the words, the bot replies `Sorry, I don't have a
+  GIF for "<words>"!`. If it can't reach GIPHY, it says it can't process
+  the request right now.
+* New GIPHY keys are limited to 100 requests an hour; see GIPHY's
+  [API docs](https://developers.giphy.com/docs/api/) for upgrading a key.
