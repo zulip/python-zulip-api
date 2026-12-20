@@ -1,21 +1,50 @@
-# DefineBot
+# Define bot
 
-* This is a bot that defines a word that the user inputs. Whenever the user
-inputs a message starting with '@define', the bot defines the word
-that follows.
+The Define bot looks up an English word with the OwlBot dictionary API, and
+replies with each of its definitions, its part of speech and an example
+sentence.
 
-* The definitions are brought to the website using an API. The bot posts the
-definition of the word to the stream from which the user inputs the message.
-If the user inputs a word that does not exist or a word that is incorrect or
-is not in the dictionary, the definition is not displayed.
+## Setup
 
-* For example, if the user says "@define crash", all the meanings of crash
-appear, each in a separate line.
+Run the bot as described in
+[Running a bot](https://zulip.com/help/running-bots#running-a-bot).
 
-![Correct Word](assets/correct_word.png)
+## Usage
 
-* If the user enters a wrong word, like "@define cresh" or "@define crish",
-then an error message saying no definition is available is displayed.
+Start your message with a mention of the bot, followed by the word:
 
-![Wrong Word](assets/wrong_word.png)
+```
+@define <word>
+```
 
+`define` stands for the bot's name: use the name you gave it.
+
+### Example
+
+```
+@define cat
+```
+
+The bot replies:
+
+```
+cat:
+
+* (noun) a small domesticated carnivorous mammal with soft fur, a short
+  snout, and retractile claws. It is widely kept as a pet or for catching
+  mice, and many breeds have been developed.
+  their pet cat
+```
+
+A word with several meanings gets one bullet for each.
+
+## Notes
+
+* Send one word at a time. A message with more than one word gets
+  "Definitions for phrases are not available."
+* The word can only contain the letters A to Z. Anything else, such as a
+  hyphen, an apostrophe, a digit or an accented letter, gets "Definitions
+  of words with symbols are not possible."
+* If the dictionary has no entry for the word, or can't be reached, the bot
+  replies with the word and "Could not load definition."
+* A definition without an example sentence shows "No example available."
