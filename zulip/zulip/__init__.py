@@ -584,6 +584,7 @@ class Client:
         files: Optional[List[IO[Any]]] = None,
         timeout: Optional[float] = None,
         non_api_or_json_url: bool = False,
+        allow_redirects: bool = True,
     ) -> Dict[str, Any]:
         if files is None:
             files = []
@@ -652,6 +653,7 @@ class Client:
                     method,
                     urllib.parse.urljoin(base_url, url),
                     timeout=request_timeout,
+                    allow_redirects=allow_redirects,
                     **kwargs,
                 )
 
@@ -695,6 +697,16 @@ class Client:
                 # We'll split this out into more cases as we encounter new bugs.
                 raise
 
+            # Redirect endpoints have no JSON body; the resource URL lives in the
+            # "Location" header of the 3xx response.
+            if res.is_redirect:
+                end_error_retry(True)
+                return {
+                    "result": "redirect",
+                    "msg": "",
+                    "url": res.headers["Location"],
+                }
+
             try:
                 json_result = res.json()
             except Exception:
@@ -717,6 +729,7 @@ class Client:
         files: Optional[List[IO[Any]]] = None,
         timeout: Optional[float] = None,
         non_api_or_json_url: bool = False,
+        allow_redirects: bool = True,
     ) -> Dict[str, Any]:
         if request is None:
             request = dict()
@@ -735,6 +748,7 @@ class Client:
             files=files,
             timeout=timeout,
             non_api_or_json_url=non_api_or_json_url,
+            allow_redirects=allow_redirects,
         )
 
     def call_on_each_event(
