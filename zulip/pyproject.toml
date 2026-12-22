@@ -54,6 +54,8 @@ artifacts = ["/zulip/examples/zuliprc"]
 # integrations is importable for the commands above, like
 # zulip-matrix-bridge.
 packages = ["zulip", "integrations"]
+# This also applies to the copy under share/zulip, below.
+exclude = ["test_*.py"]
 
 # The integrations' docs give the paths of their scripts and config
 # files under share/zulip, e.g. /usr/local/share/zulip/integrations/.
