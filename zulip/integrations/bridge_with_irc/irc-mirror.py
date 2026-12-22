@@ -10,11 +10,11 @@ import traceback
 
 import zulip
 
-usage = """./irc-mirror.py --irc-server=ADDRESS --channel=CHANNEL --nick-prefix=NICK [optional args]
+usage = """%(prog)s --irc-server=ADDRESS --channel=CHANNEL --nick-prefix=NICK [optional args]
 
 Example:
 
-./irc-mirror.py --irc-server=127.0.0.1 --channel='#test' --nick-prefix=username --stream='test' --topic='#mypy'
+%(prog)s --irc-server=127.0.0.1 --channel='#test' --nick-prefix=username --stream='test' --topic='#mypy'
 
 Specify your Zulip API credentials and server in a ~/.zuliprc file or using the options.
 """
