@@ -12,9 +12,9 @@ import zulip
 
 usage = """%(prog)s --irc-server=ADDRESS --channel=CHANNEL --nick-prefix=NICK [optional args]
 
-Example:
-
-%(prog)s --irc-server=127.0.0.1 --channel='#test' --nick-prefix=username --stream='test' --topic='#mypy'
+Examples:
+  %(prog)s --irc-server=127.0.0.1 --channel='#test' --nick-prefix=username --stream='test' --topic='#mypy'
+  %(prog)s --irc-server=127.0.0.1 --irc-channel='#test' --nick-prefix=username --zulip-channel='test' --zulip-topic='#mypy'
 
 Specify your Zulip API credentials and server in a ~/.zuliprc file or using the options.
 """
@@ -29,8 +29,10 @@ if __name__ == "__main__":
         required=True,
     )
     required.add_argument(
+        "--irc-channel",
         "--channel",
         help="IRC channel",
+        dest="channel",
         metavar="CHANNEL",
         required=True,
     )
@@ -41,18 +43,24 @@ if __name__ == "__main__":
         required=True,
     )
     parser.add_argument(
+        "--irc-port",
         "--port",
         help="IRC server port (default: 6667)",
+        dest="port",
         default=6667,
     )
     parser.add_argument(
+        "--zulip-channel",
         "--stream",
         help="Zulip server channel (default: general)",
+        dest="stream",
         default="general",
     )
     parser.add_argument(
+        "--zulip-topic",
         "--topic",
         help="Zulip server topic, in channel (default: IRC)",
+        dest="topic",
         default="IRC",
     )
     parser.add_argument(
