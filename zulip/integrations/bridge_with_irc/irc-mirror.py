@@ -10,7 +10,7 @@ import traceback
 
 import zulip
 
-usage = """%(prog)s --irc-server=IRC_SERVER --channel=<CHANNEL> --nick-prefix=<NICK> --stream=<STREAM> [optional args]
+usage = """%(prog)s --irc-server=ADDRESS --channel=CHANNEL --nick-prefix=NICK [optional args]
 
 Example:
 
@@ -23,18 +23,31 @@ Optional arguments:
 --sasl-password is a password for SASL authentication.
 
 Specify your Zulip API credentials and server in a ~/.zuliprc file or using the options.
-
-Note that "_zulip" will be automatically appended to the IRC nick provided
 """
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(usage=usage)
     # --provision only installs the dependencies, so it needs no other options.
     provisioning = "--provision" in sys.argv
-    parser.add_argument("--irc-server", required=not provisioning)
+    required = parser.add_argument_group("Required")
+    required.add_argument(
+        "--irc-server",
+        help="IRC server address",
+        metavar="ADDRESS",
+        required=not provisioning,
+    )
+    required.add_argument(
+        "--channel",
+        help="IRC channel",
+        required=not provisioning,
+    )
+    required.add_argument(
+        "--nick-prefix",
+        help='IRC nickname ("_zulip" will be appended)',
+        metavar="NICK",
+        required=not provisioning,
+    )
     parser.add_argument("--port", type=int, default=6667)
-    parser.add_argument("--nick-prefix", required=not provisioning)
-    parser.add_argument("--channel", required=not provisioning)
     parser.add_argument("--stream", default="general")
     parser.add_argument("--topic", default="IRC")
     parser.add_argument("--nickserv-pw", default="")
