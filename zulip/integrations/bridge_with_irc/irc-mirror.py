@@ -20,9 +20,7 @@ Specify your Zulip API credentials and server in a ~/.zuliprc file or using the 
 """
 
 if __name__ == "__main__":
-    parser = zulip.add_default_arguments(
-        argparse.ArgumentParser(usage=usage), allow_provisioning=True
-    )
+    parser = argparse.ArgumentParser(usage=usage)
     required = parser.add_argument_group("Required")
     required.add_argument(
         "--irc-server", help="IRC server address", metavar="ADDRESS", required=True
@@ -47,6 +45,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--sasl-password", help="Password for IRC SASL authentication", metavar="PASS", default=None
     )
+
+    parser = zulip.add_default_arguments(parser, allow_provisioning=True)
 
     options = parser.parse_args()
     # Setting the client to irc_mirror is critical for this to work
