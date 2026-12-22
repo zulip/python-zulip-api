@@ -41,3 +41,12 @@ zulip-bot-shell = "zulip_bots.bot_shell:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["zulip_bots"]
+exclude = [
+    # Tests run from the source tree, which development installs use
+    # (editable, see tools/provision), and from the sdist. The test
+    # helpers in zulip_bots/ are public API for bot authors, and stay.
+    "/zulip_bots/tests",
+    "/zulip_bots/bots/*/test",
+    "/zulip_bots/bots/*/test_*.py",
+    "/zulip_bots/bots/*/fixtures",
+]
