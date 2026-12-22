@@ -1,0 +1,36 @@
+[project]
+name = "zulip_bots"
+version = "0.9.1"
+description = "Zulip's Bot framework"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Zulip Open Source Project", email = "zulip-devel@googlegroups.com" }]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "Topic :: Communications :: Chat",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "pip",
+    "zulip",
+    "html2text",
+    "typing_extensions>=4.5.0",
+]
+
+[project.urls]
+Homepage = "https://www.zulip.org/"
+Source = "https://github.com/zulip/python-zulip-api/"
+Documentation = "https://zulip.com/api"
+
+[project.scripts]
+zulip-run-bot = "zulip_bots.run:main"
+zulip-bot-shell = "zulip_bots.bot_shell:main"

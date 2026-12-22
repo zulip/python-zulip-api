@@ -1,6 +1,5 @@
 from setuptools import find_packages, setup
 
-ZULIP_BOTS_VERSION = "0.9.1"
 IS_PYPA_PACKAGE = False
 
 
@@ -14,49 +13,7 @@ if not IS_PYPA_PACKAGE:
     package_data[""].append("fixtures/*.json")
     package_data[""].append("logo.*")
 
-with open("README.md") as fh:
-    long_description = fh.read()
-
 setup(
-    name="zulip_bots",
-    version=ZULIP_BOTS_VERSION,
-    description="Zulip's Bot framework",
-    long_description=long_description,
-    long_description_content_type="text/markdown",
-    author="Zulip Open Source Project",
-    author_email="zulip-devel@googlegroups.com",
-    license="Apache-2.0",
-    classifiers=[
-        "Development Status :: 4 - Beta",
-        "Environment :: Web Environment",
-        "Intended Audience :: Developers",
-        "Topic :: Communications :: Chat",
-        "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.10",
-        "Programming Language :: Python :: 3.11",
-        "Programming Language :: Python :: 3.12",
-        "Programming Language :: Python :: 3.13",
-        "Programming Language :: Python :: 3.14",
-        "Programming Language :: Python :: 3.15",
-    ],
-    python_requires=">=3.10",
-    url="https://www.zulip.org/",
-    project_urls={
-        "Source": "https://github.com/zulip/python-zulip-api/",
-        "Documentation": "https://zulip.com/api",
-    },
-    entry_points={
-        "console_scripts": [
-            "zulip-run-bot=zulip_bots.run:main",
-            "zulip-bot-shell=zulip_bots.bot_shell:main",
-        ],
-    },
-    install_requires=[
-        "pip",
-        "zulip",
-        "html2text",
-        "typing_extensions>=4.5.0",
-    ],
     packages=find_packages(),
     package_data=package_data,
 )
