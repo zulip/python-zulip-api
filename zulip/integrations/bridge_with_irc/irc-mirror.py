@@ -23,27 +23,49 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(usage=usage)
     required = parser.add_argument_group("Required")
     required.add_argument(
-        "--irc-server", help="IRC server address", metavar="ADDRESS", required=True
+        "--irc-server",
+        help="IRC server address",
+        metavar="ADDRESS",
+        required=True,
     )
-    required.add_argument("--channel", help="IRC channel", metavar="CHANNEL", required=True)
+    required.add_argument(
+        "--channel",
+        help="IRC channel",
+        metavar="CHANNEL",
+        required=True,
+    )
     required.add_argument(
         "--nick-prefix",
         help='IRC nickname ("_zulip" will be appended)',
         metavar="NICK",
         required=True,
     )
-    parser.add_argument("--port", help="IRC server port (default: 6667)", default=6667)
     parser.add_argument(
-        "--stream", help="Zulip server channel (default: general)", default="general"
+        "--port",
+        help="IRC server port (default: 6667)",
+        default=6667,
     )
     parser.add_argument(
-        "--topic", help="Zulip server topic, in channel (default: IRC)", default="IRC"
+        "--stream",
+        help="Zulip server channel (default: general)",
+        default="general",
     )
     parser.add_argument(
-        "--nickserv-pw", help="Password for IRC nickserv", metavar="PASS", default=""
+        "--topic",
+        help="Zulip server topic, in channel (default: IRC)",
+        default="IRC",
     )
     parser.add_argument(
-        "--sasl-password", help="Password for IRC SASL authentication", metavar="PASS", default=None
+        "--nickserv-pw",
+        help="Password for IRC nickserv",
+        metavar="PASS",
+        default="",
+    )
+    parser.add_argument(
+        "--sasl-password",
+        help="Password for IRC SASL authentication",
+        metavar="PASS",
+        default=None,
     )
 
     parser = zulip.add_default_arguments(parser, allow_provisioning=True)
