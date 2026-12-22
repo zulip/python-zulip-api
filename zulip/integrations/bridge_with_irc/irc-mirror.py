@@ -41,9 +41,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--topic", help="Zulip server topic, in channel (default: IRC)", default="IRC"
     )
-    parser.add_argument("--nickserv-pw", help="Password for IRC nickserv", default="")
     parser.add_argument(
-        "--sasl-password", help="Password for IRC SASL authentication", default=None
+        "--nickserv-pw", help="Password for IRC nickserv", metavar="PASS", default=""
+    )
+    parser.add_argument(
+        "--sasl-password", help="Password for IRC SASL authentication", metavar="PASS", default=None
     )
 
     options = parser.parse_args()
