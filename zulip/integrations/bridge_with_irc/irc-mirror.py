@@ -10,11 +10,10 @@ import traceback
 
 import zulip
 
-usage = """%(prog)s --irc-server=ADDRESS --channel=CHANNEL --nick-prefix=NICK [optional args]
+usage = """%(prog)s --irc-server=ADDRESS --irc-channel=CHANNEL --nick-prefix=NICK [optional args]
 
 Example:
-
-%(prog)s --irc-server=127.0.0.1 --channel='#test' --nick-prefix=username --stream='test' --topic='#mypy'
+  %(prog)s --irc-server=127.0.0.1 --irc-channel='#test' --nick-prefix=username --zulip-channel='test' --zulip-topic='#mypy'
 
 Specify your Zulip API credentials and server in a ~/.zuliprc file or using the options.
 """
@@ -31,8 +30,10 @@ if __name__ == "__main__":
         required=not provisioning,
     )
     required.add_argument(
+        "--irc-channel",
         "--channel",
         help="IRC channel",
+        metavar="CHANNEL",
         required=not provisioning,
     )
     required.add_argument(
@@ -42,19 +43,25 @@ if __name__ == "__main__":
         required=not provisioning,
     )
     parser.add_argument(
+        "--irc-port",
         "--port",
         help="IRC server port (default: %(default)s)",
+        metavar="PORT",
         type=int,
         default=6667,
     )
     parser.add_argument(
+        "--zulip-channel",
         "--stream",
         help="Zulip channel (default: %(default)s)",
+        metavar="CHANNEL",
         default="general",
     )
     parser.add_argument(
+        "--zulip-topic",
         "--topic",
         help="Zulip topic, within the specified Zulip channel (default: %(default)s)",
+        metavar="TOPIC",
         default="IRC",
     )
     parser.add_argument(
@@ -89,13 +96,13 @@ if __name__ == "__main__":
     nickname = options.nick_prefix + "_zulip"
     bot = IRCBot(
         zulip_client,
-        options.stream,
-        options.topic,
-        options.channel,
+        options.zulip_channel,
+        options.zulip_topic,
+        options.irc_channel,
         nickname,
         options.irc_server,
         options.nickserv_pw,
-        options.port,
+        options.irc_port,
         sasl_password=options.sasl_password,
     )
     bot.start()
