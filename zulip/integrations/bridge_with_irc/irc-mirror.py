@@ -23,18 +23,18 @@ Optional arguments:
 --sasl-password is a password for SASL authentication.
 
 Specify your Zulip API credentials and server in a ~/.zuliprc file or using the options.
-
-Note that "_zulip" will be automatically appended to the IRC nick provided
 """
 
 if __name__ == "__main__":
     parser = zulip.add_default_arguments(
         argparse.ArgumentParser(usage=usage), allow_provisioning=True
     )
-    parser.add_argument("--irc-server", required=True)
+    parser.add_argument("--irc-server", help="IRC server address", required=True)
     parser.add_argument("--port", default=6667)
-    parser.add_argument("--nick-prefix", required=True)
-    parser.add_argument("--channel", required=True)
+    parser.add_argument(
+        "--nick-prefix", help='IRC nickname ("_zulip" will be appended)', required=True
+    )
+    parser.add_argument("--channel", help="IRC channel", required=True)
     parser.add_argument("--stream", default="general")
     parser.add_argument("--topic", default="IRC")
     parser.add_argument("--nickserv-pw", default="")
