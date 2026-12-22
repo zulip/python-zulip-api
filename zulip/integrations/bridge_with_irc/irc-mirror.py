@@ -29,10 +29,12 @@ Note that "_zulip" will be automatically appended to the IRC nick provided
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(usage=usage)
-    parser.add_argument("--irc-server", default=None)
+    # --provision only installs the dependencies, so it needs no other options.
+    provisioning = "--provision" in sys.argv
+    parser.add_argument("--irc-server", required=not provisioning)
     parser.add_argument("--port", type=int, default=6667)
-    parser.add_argument("--nick-prefix", default=None)
-    parser.add_argument("--channel", default=None)
+    parser.add_argument("--nick-prefix", required=not provisioning)
+    parser.add_argument("--channel", required=not provisioning)
     parser.add_argument("--stream", default="general")
     parser.add_argument("--topic", default="IRC")
     parser.add_argument("--nickserv-pw", default="")
@@ -53,9 +55,6 @@ if __name__ == "__main__":
             f"{sys.argv[0]} --provision"
         )
         sys.exit(1)
-
-    if options.irc_server is None or options.nick_prefix is None or options.channel is None:
-        parser.error("Missing required argument")
 
     nickname = options.nick_prefix + "_zulip"
     bot = IRCBot(
