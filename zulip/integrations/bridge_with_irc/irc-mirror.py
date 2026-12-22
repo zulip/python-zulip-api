@@ -16,12 +16,6 @@ Example:
 
 ./irc-mirror.py --irc-server=127.0.0.1 --channel='#test' --nick-prefix=username --stream='test' --topic='#mypy'
 
---stream is a Zulip stream.
---topic is a Zulip topic, is optionally specified, defaults to "IRC".
-Optional arguments:
---nickserv-pw is a password for the nickserv.
---sasl-password is a password for SASL authentication.
-
 Specify your Zulip API credentials and server in a ~/.zuliprc file or using the options.
 """
 
@@ -40,11 +34,17 @@ if __name__ == "__main__":
         metavar="NICK",
         required=True,
     )
-    parser.add_argument("--port", default=6667)
-    parser.add_argument("--stream", default="general")
-    parser.add_argument("--topic", default="IRC")
-    parser.add_argument("--nickserv-pw", default="")
-    parser.add_argument("--sasl-password", default=None)
+    parser.add_argument("--port", help="IRC server port (default: 6667)", default=6667)
+    parser.add_argument(
+        "--stream", help="Zulip server channel (default: general)", default="general"
+    )
+    parser.add_argument(
+        "--topic", help="Zulip server topic, in channel (default: IRC)", default="IRC"
+    )
+    parser.add_argument("--nickserv-pw", help="Password for IRC nickserv", default="")
+    parser.add_argument(
+        "--sasl-password", help="Password for IRC SASL authentication", default=None
+    )
 
     options = parser.parse_args()
     # Setting the client to irc_mirror is critical for this to work
