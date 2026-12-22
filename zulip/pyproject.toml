@@ -1,3 +1,7 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
 [project]
 name = "zulip"
 dynamic = ["version"]
@@ -37,3 +41,21 @@ zulip-send = "zulip.send:main"
 zulip-api-examples = "zulip.api_examples:main"
 zulip-matrix-bridge = "integrations.bridge_with_matrix.matrix_bridge:main"
 zulip-api = "zulip.cli:cli"
+
+[tool.hatch.version]
+path = "zulip/__init__.py"
+
+[tool.hatch.build]
+# hatchling applies .gitignore patterns to tracked files too, and the
+# repository's .gitignore ignores zuliprc files; this one is a sample.
+artifacts = ["/zulip/examples/zuliprc"]
+
+[tool.hatch.build.targets.wheel]
+# integrations is importable for the commands above, like
+# zulip-matrix-bridge.
+packages = ["zulip", "integrations"]
+
+# The integrations' docs give the paths of their scripts and config
+# files under share/zulip, e.g. /usr/local/share/zulip/integrations/.
+[tool.hatch.build.targets.wheel.shared-data]
+"integrations" = "share/zulip/integrations"
