@@ -59,8 +59,6 @@ force_include = [
     "zulip_bots/zulip_bots/bots/witai/test_witai.py",
     "zulip_bots/zulip_bots/bots/wikipedia/wikipedia.py",
     "zulip_bots/zulip_bots/bots/wikipedia/test_wikipedia.py",
-    "zulip_bots/zulip_bots/bots/yoda/yoda.py",
-    "zulip_bots/zulip_bots/bots/yoda/test_yoda.py",
     "zulip_bots/zulip_bots/bots/dialogflow/dialogflow.py",
     "zulip_bots/zulip_bots/bots/dialogflow/test_dialogflow.py",
     "zulip_bots/zulip_bots/bots/mention/mention.py",
