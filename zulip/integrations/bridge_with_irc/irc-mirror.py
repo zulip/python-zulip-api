@@ -10,7 +10,7 @@ import traceback
 
 import zulip
 
-usage = """./irc-mirror.py --irc-server=IRC_SERVER --channel=<CHANNEL> --nick-prefix=<NICK> --stream=<STREAM> [optional args]
+usage = """./irc-mirror.py --irc-server=ADDRESS --channel=CHANNEL --nick-prefix=NICK [optional args]
 
 Example:
 
@@ -30,10 +30,15 @@ if __name__ == "__main__":
         argparse.ArgumentParser(usage=usage), allow_provisioning=True
     )
     required = parser.add_argument_group("Required")
-    required.add_argument("--irc-server", help="IRC server address", required=True)
-    required.add_argument("--channel", help="IRC channel", required=True)
     required.add_argument(
-        "--nick-prefix", help='IRC nickname ("_zulip" will be appended)', required=True
+        "--irc-server", help="IRC server address", metavar="ADDRESS", required=True
+    )
+    required.add_argument("--channel", help="IRC channel", metavar="CHANNEL", required=True)
+    required.add_argument(
+        "--nick-prefix",
+        help='IRC nickname ("_zulip" will be appended)',
+        metavar="NICK",
+        required=True,
     )
     parser.add_argument("--port", default=6667)
     parser.add_argument("--stream", default="general")
