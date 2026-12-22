@@ -28,9 +28,7 @@ Note that "_zulip" will be automatically appended to the IRC nick provided
 """
 
 if __name__ == "__main__":
-    parser = zulip.add_default_arguments(
-        argparse.ArgumentParser(usage=usage), allow_provisioning=True
-    )
+    parser = argparse.ArgumentParser(usage=usage)
     parser.add_argument("--irc-server", default=None)
     parser.add_argument("--port", type=int, default=6667)
     parser.add_argument("--nick-prefix", default=None)
@@ -39,6 +37,8 @@ if __name__ == "__main__":
     parser.add_argument("--topic", default="IRC")
     parser.add_argument("--nickserv-pw", default="")
     parser.add_argument("--sasl-password", default=None)
+
+    parser = zulip.add_default_arguments(parser, allow_provisioning=True)
 
     options = parser.parse_args()
     # Setting the client to irc_mirror is critical for this to work
