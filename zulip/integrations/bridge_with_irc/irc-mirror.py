@@ -16,12 +16,6 @@ Example:
 
 %(prog)s --irc-server=127.0.0.1 --channel='#test' --nick-prefix=username --stream='test' --topic='#mypy'
 
---stream is a Zulip stream.
---topic is a Zulip topic, is optionally specified, defaults to "IRC".
-Optional arguments:
---nickserv-pw is a password for the nickserv.
---sasl-password is a password for SASL authentication.
-
 Specify your Zulip API credentials and server in a ~/.zuliprc file or using the options.
 """
 
@@ -47,11 +41,34 @@ if __name__ == "__main__":
         metavar="NICK",
         required=not provisioning,
     )
-    parser.add_argument("--port", type=int, default=6667)
-    parser.add_argument("--stream", default="general")
-    parser.add_argument("--topic", default="IRC")
-    parser.add_argument("--nickserv-pw", default="")
-    parser.add_argument("--sasl-password", default=None)
+    parser.add_argument(
+        "--port",
+        help="IRC server port (default: %(default)s)",
+        type=int,
+        default=6667,
+    )
+    parser.add_argument(
+        "--stream",
+        help="Zulip channel (default: %(default)s)",
+        default="general",
+    )
+    parser.add_argument(
+        "--topic",
+        help="Zulip topic, within the specified Zulip channel (default: %(default)s)",
+        default="IRC",
+    )
+    parser.add_argument(
+        "--nickserv-pw",
+        help="Password for IRC nickserv",
+        metavar="PASS",
+        default="",
+    )
+    parser.add_argument(
+        "--sasl-password",
+        help="Password for IRC SASL authentication",
+        metavar="PASS",
+        default=None,
+    )
 
     parser = zulip.add_default_arguments(parser, allow_provisioning=True)
 
