@@ -50,3 +50,16 @@ exclude = [
     "/zulip_bots/bots/*/test_*.py",
     "/zulip_bots/bots/*/fixtures",
 ]
+
+# The Zulip server installs `zulip_bots` from git, building the wheel
+# directly from the source tree, including the logos and screenshots for
+# its bot integration docs.
+#
+# PyPI releases exclude them because bots don't use them.
+# `uv build` and `python -m build` create the sdist first, then the wheel
+# from it; anything omitted from the sdist is missing from the wheel.
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/zulip_bots/bots/*/logo.*",
+    "/zulip_bots/bots/*/assets",
+]
