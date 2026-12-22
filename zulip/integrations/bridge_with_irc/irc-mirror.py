@@ -29,12 +29,13 @@ if __name__ == "__main__":
     parser = zulip.add_default_arguments(
         argparse.ArgumentParser(usage=usage), allow_provisioning=True
     )
-    parser.add_argument("--irc-server", help="IRC server address", required=True)
-    parser.add_argument("--port", default=6667)
-    parser.add_argument(
+    required = parser.add_argument_group("Required")
+    required.add_argument("--irc-server", help="IRC server address", required=True)
+    required.add_argument("--channel", help="IRC channel", required=True)
+    required.add_argument(
         "--nick-prefix", help='IRC nickname ("_zulip" will be appended)', required=True
     )
-    parser.add_argument("--channel", help="IRC channel", required=True)
+    parser.add_argument("--port", default=6667)
     parser.add_argument("--stream", default="general")
     parser.add_argument("--topic", default="IRC")
     parser.add_argument("--nickserv-pw", default="")
