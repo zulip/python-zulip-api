@@ -10,6 +10,12 @@ import traceback
 
 import zulip
 
+
+class WideFormatter(argparse.HelpFormatter):
+    def __init__(self, prog: str):
+        super().__init__(prog, max_help_position=80)
+
+
 usage = """%(prog)s --irc-server=ADDRESS --channel=CHANNEL --nick-prefix=NICK [optional args]
 
 Examples:
@@ -20,7 +26,7 @@ Specify your Zulip API credentials and server in a ~/.zuliprc file or using the 
 """
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(usage=usage)
+    parser = argparse.ArgumentParser(usage=usage, formatter_class=WideFormatter)
     required = parser.add_argument_group("Required")
     required.add_argument(
         "--irc-server",
