@@ -19,7 +19,10 @@ Specify your Zulip API credentials and server in a ~/.zuliprc file or using the 
 """
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(usage=usage)
+    parser = argparse.ArgumentParser(
+        usage=usage,
+        formatter_class=lambda prog: argparse.HelpFormatter(prog, max_help_position=80),
+    )
     # --provision only installs the dependencies, so it needs no other options.
     provisioning = "--provision" in sys.argv
     required = parser.add_argument_group("Required")
