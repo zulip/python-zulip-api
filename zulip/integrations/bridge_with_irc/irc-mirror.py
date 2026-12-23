@@ -43,7 +43,12 @@ if __name__ == "__main__":
     options = parser.parse_args()
     # Setting the client to irc_mirror is critical for this to work
     options.client = "irc_mirror"
-    zulip_client = zulip.init_from_options(options)
+
+    try:
+        zulip_client = zulip.init_from_options(options)
+    except zulip.ZulipError as e:
+        parser.error(str(e))
+
     try:
         from irc_mirror_backend import IRCBot
     except ImportError:
