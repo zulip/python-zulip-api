@@ -10,35 +10,79 @@ import traceback
 
 import zulip
 
-usage = """./irc-mirror.py --irc-server=IRC_SERVER --channel=<CHANNEL> --nick-prefix=<NICK> --stream=<STREAM> [optional args]
 
-Example:
+class WideFormatter(argparse.HelpFormatter):
+    def __init__(self, prog: str):
+        super().__init__(prog, max_help_position=80)
 
-./irc-mirror.py --irc-server=127.0.0.1 --channel='#test' --nick-prefix=username --stream='test' --topic='#mypy'
 
---stream is a Zulip stream.
---topic is a Zulip topic, is optionally specified, defaults to "IRC".
-Optional arguments:
---nickserv-pw is a password for the nickserv.
---sasl-password is a password for SASL authentication.
+usage = """%(prog)s --irc-server=ADDRESS --channel=CHANNEL --nick-prefix=NICK [optional args]
+
+Examples:
+  %(prog)s --irc-server=127.0.0.1 --channel='#test' --nick-prefix=username --stream='test' --topic='#mypy'
+  %(prog)s --irc-server=127.0.0.1 --irc-channel='#test' --nick-prefix=username --zulip-channel='test' --zulip-topic='#mypy'
 
 Specify your Zulip API credentials and server in a ~/.zuliprc file or using the options.
-
-Note that "_zulip" will be automatically appended to the IRC nick provided
 """
 
 if __name__ == "__main__":
-    parser = zulip.add_default_arguments(
-        argparse.ArgumentParser(usage=usage), allow_provisioning=True
+    parser = argparse.ArgumentParser(usage=usage, formatter_class=WideFormatter)
+    required = parser.add_argument_group("Required")
+    required.add_argument(
+        "--irc-server",
+        help="IRC server address",
+        metavar="ADDRESS",
+        required=True,
     )
-    parser.add_argument("--irc-server", default=None)
-    parser.add_argument("--port", default=6667)
-    parser.add_argument("--nick-prefix", default=None)
-    parser.add_argument("--channel", default=None)
-    parser.add_argument("--stream", default="general")
-    parser.add_argument("--topic", default="IRC")
-    parser.add_argument("--nickserv-pw", default="")
-    parser.add_argument("--sasl-password", default=None)
+    required.add_argument(
+        "--irc-channel",
+        "--channel",
+        help="IRC channel",
+        dest="channel",
+        metavar="CHANNEL",
+        required=True,
+    )
+    required.add_argument(
+        "--nick-prefix",
+        help='IRC nickname ("_zulip" will be appended)',
+        metavar="NICK",
+        required=True,
+    )
+    parser.add_argument(
+        "--irc-port",
+        "--port",
+        help="IRC server port (default: 6667)",
+        dest="port",
+        default=6667,
+    )
+    parser.add_argument(
+        "--zulip-channel",
+        "--stream",
+        help="Zulip server channel (default: general)",
+        dest="stream",
+        default="general",
+    )
+    parser.add_argument(
+        "--zulip-topic",
+        "--topic",
+        help="Zulip server topic, in channel (default: IRC)",
+        dest="topic",
+        default="IRC",
+    )
+    parser.add_argument(
+        "--nickserv-pw",
+        help="Password for IRC nickserv",
+        metavar="PASS",
+        default="",
+    )
+    parser.add_argument(
+        "--sasl-password",
+        help="Password for IRC SASL authentication",
+        metavar="PASS",
+        default=None,
+    )
+
+    parser = zulip.add_default_arguments(parser, allow_provisioning=True)
 
     options = parser.parse_args()
     # Setting the client to irc_mirror is critical for this to work
@@ -53,9 +97,6 @@ if __name__ == "__main__":
             f"{sys.argv[0]} --provision"
         )
         sys.exit(1)
-
-    if options.irc_server is None or options.nick_prefix is None or options.channel is None:
-        parser.error("Missing required argument")
 
     nickname = options.nick_prefix + "_zulip"
     bot = IRCBot(
