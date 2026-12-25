@@ -87,7 +87,7 @@ right now.\nPlease try again later",
 
     def test_error(self) -> None:
         bot_request = "notNumber"
-        bot_response = "Error occured : 422"
+        bot_response = "Error occurred : 422"
         with self.mock_config_info(self.normal_config), self.mock_http_conversation(
             "test_valid_auth_token"
         ), self.mock_http_conversation("test_error"):
