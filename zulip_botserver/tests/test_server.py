@@ -1,5 +1,8 @@
+import importlib
 import json
 import os
+import sys
+import tempfile
 from collections import OrderedDict
 from importlib import import_module, metadata
 from pathlib import Path
@@ -309,3 +312,68 @@ class BotServerTests(BotServerTestCase):
         mock_app.config.__setitem__.assert_any_call(
             "BOTS_LIB_MODULES", {"packaged_bot": packaged_bot_module}
         )
+
+    def test_load_custom_bot_from_sys_path(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            module_name = "test_custom_sys_path_bot"
+            bot_file = Path(tmp_dir, f"{module_name}.py")
+            bot_file.write_text("# custom test bot module\n", encoding="utf-8")
+            importlib.invalidate_caches()
+            with mock.patch("sys.path", [*sys.path, tmp_dir]), mock.patch.dict(sys.modules):
+                module = server.load_lib_modules([module_name])[module_name]
+                assert isinstance(module, ModuleType)
+                assert module.__name__ == module_name
+                assert module.__file__ is not None
+                assert Path(module.__file__).resolve() == bot_file.resolve()
+
+    def test_load_custom_bot_from_cwd_when_missing_from_sys_path(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            module_name = "test_custom_cwd_bot"
+            bot_file = Path(tmp_dir, f"{module_name}.py")
+            bot_file.write_text("# custom test bot module\n", encoding="utf-8")
+            importlib.invalidate_caches()
+            original_cwd = os.getcwd()
+            try:
+                os.chdir(tmp_dir)
+                filtered_sys_path = [p for p in sys.path if p not in ("", tmp_dir, os.getcwd())]
+                with mock.patch("sys.path", filtered_sys_path), mock.patch.dict(sys.modules):
+                    module = server.load_lib_modules([module_name])[module_name]
+                    assert "" in sys.path
+                    assert isinstance(module, ModuleType)
+                    assert module.__name__ == module_name
+                    assert module.__file__ is not None
+                    assert Path(module.__file__).resolve() == bot_file.resolve()
+            finally:
+                os.chdir(original_cwd)
+
+    def test_load_custom_bot_from_file_path(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            bot_file = Path(tmp_dir, "my_custom_file_bot.py")
+            bot_file.write_text("# custom test bot file\n", encoding="utf-8")
+            bot_path = bot_file.as_posix()
+            module = server.load_lib_modules([bot_path])[bot_path]
+            assert isinstance(module, ModuleType)
+            assert module.__name__ == "custom_bot_module"
+            assert module.__file__ == bot_path
+
+    def test_load_nonexistent_bot_error_message(self) -> None:
+        with self.assertRaises(SystemExit) as cm:
+            server.load_lib_modules(["nonexistent_custom_bot"])
+        error_message = str(cm.exception)
+        assert 'Error: Bot "nonexistent_custom_bot" doesn\'t exist.' in error_message
+        assert "PYTHONPATH" in error_message
+        assert ".py file" in error_message
+        assert "botserverrc" in error_message
+        assert "ZULIP_BOTSERVER_CONFIG" in error_message
+
+        missing_py_path = "/nonexistent/path/my_bot.py"
+        with mock.patch("zulip_botserver.server.import_module") as mock_import_module:
+            mock_import_module.side_effect = ImportError
+            with self.assertRaises(SystemExit) as cm_py:
+                server.load_lib_modules([missing_py_path])
+            mock_import_module.assert_called_once_with(
+                f"zulip_bots.bots.{missing_py_path}.{missing_py_path}"
+            )
+        assert f'Error: Bot "{missing_py_path}" doesn\'t exist.' in str(cm_py.exception)
+        assert "PYTHONPATH" in str(cm_py.exception)
+        assert ".py file" in str(cm_py.exception)
