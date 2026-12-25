@@ -599,9 +599,6 @@ class Client:
 
         req_files = [(f.name, f) for f in files]
 
-        self.ensure_session()
-        assert self.session is not None
-
         query_state: Dict[str, Any] = {
             "had_error_retry": False,
             "request": request,
@@ -637,6 +634,9 @@ class Client:
 
         base_url = self.base_url.removesuffix("api/") if non_api_or_json_url else self.base_url
         while True:
+            self.ensure_session()
+            assert self.session is not None
+
             try:
                 kwarg = "params" if method == "GET" else "data"
 
@@ -685,6 +685,14 @@ class Client:
                     # that somebody just hasn't started their server, or they passed
                     # in an invalid site.
                     raise UnrecoverableNetworkError("cannot connect to server " + base_url) from e
+
+                # The session may be holding a stale TCP connection
+                # that was silently dropped by a network middlebox.
+                # Close it so ensure_session() will open a fresh
+                # connection on the next attempt.
+                if self.session is not None:
+                    self.session.close()
+                self.session = None
 
                 if error_retry(""):
                     continue
