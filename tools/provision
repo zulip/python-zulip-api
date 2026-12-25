@@ -92,8 +92,9 @@ the Python version this command is executed with."""
     # in the right place.
     def install_dependencies(requirements_filename: str) -> None:
         pip_path = os.path.join(venv_dir, venv_exec_dir, "pip")
-        # We first install a modern version of pip that supports --prefix
-        subprocess.call([pip_path, "install", "pip>=10"])
+        # We first install a modern version of pip that supports --prefix,
+        # and editable installs of packages without a setup.py (PEP 660).
+        subprocess.call([pip_path, "install", "pip>=21.3"])
         if subprocess.call(
             [
                 pip_path,
