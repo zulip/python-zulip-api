@@ -1,80 +1,143 @@
 # Salesforce bot
 
-The Salesforce bot can get records from your Salesforce database.
-It can also show details about any Salesforce links that you post.
+The Salesforce bot finds accounts, contacts and opportunities in your
+Salesforce organization, and shows the details of Salesforce records whose
+links you send it.
 
 ## Setup
 
-1. Create a user in Salesforce that the bot can use to access Salesforce.
-Make sure it has the appropriate permissions to access records.
-2. In `salesforce.conf` paste the Salesforce `username`, `password` and
-`security_token`.
-3. Run the bot as explained [here](https://zulip.com/api/running-bots#running-a-bot)
+1. Create a Salesforce user for the bot. Anyone who can message the bot can
+   look up records this user can read, so give it access only to the
+   records the bot should show.
+2. Get that user's security token, as described in
+   [Reset your security token](https://help.salesforce.com/s/articleView?id=sf.user_security_token.htm&type=5).
+3. Save the user's details in a file named `salesforce.conf`:
 
-## Examples
+    ```
+    [salesforce]
+    username = <username>
+    password = <password>
+    security_token = <security token>
+    ```
 
-### Standard query
-![Standard query](assets/query_example.png)
+4. Install the library the bot uses:
 
-### Custom query
-![Custom query](assets/top_opportunities_example.png)
+    ```
+    pip install simple-salesforce
+    ```
 
-### Link details
-![Link details](assets/link_details_example.png)
+5. Run the bot as described in
+   [Running a bot](https://zulip.com/help/running-bots#running-a-bot),
+   passing that file with `--bot-config-file`:
 
-## Optional Configuration (Advanced)
+    ```
+    zulip-run-bot salesforce --config-file ~/path/to/zuliprc --bot-config-file ~/path/to/salesforce.conf
+    ```
 
-The bot has been designed to be able to configure custom commands and objects.
+When it starts, the bot logs in at `login.salesforce.com`, and quits if
+Salesforce rejects the login.
 
-If you wanted to find a custom object type, or an object type not included with the bot,
-like `Event`, you can add these by adding to the Commands and Object Types in `utils.py`.
+## Usage
 
-A Command is a phrase that the User asks the bot. For example `find contact bob`. To make a Command,
-the corresponding object type must be made.
+Start your message with a mention of the bot, followed by a command:
 
-Object types are Salesforce objects, like `Event`, and are used to tell the bot which fields of the object the bot
-should ask for and display.
+```
+@salesforce <command>
+```
 
-To show details about a link posted, only the Object Type for the object needs to be present.
+`salesforce` stands for the bot's name: use the name you gave it.
 
-Please read the
-[SOQL reference](https://goo.gl/6VwBV3)
-to make custom queries, and the [simple_salesforce documentation](https://pypi.python.org/pypi/simple-salesforce)
-to make custom callbacks.
+| Command | What it does |
+| ------- | ------------ |
+| `find account <name>` | List accounts whose name contains `<name>`. |
+| `find contact <name>` | List contacts whose name contains `<name>`. |
+| `find opportunity <name>` | List opportunities whose name contains `<name>`. |
+| `find top opportunities <number>` | List the `<number>` open opportunities with the largest amounts, largest first. |
+| A link to a Salesforce record | Show the record's details. |
+| `help` | List the commands and the object types the bot supports. |
+
+`search` works in place of `find`.
+
+After the name, you can add:
+
+* `-limit <number>` to change how many records the bot lists (5 by
+  default). For `find top opportunities`, the number after the command
+  does this.
+* `-show` to show each record's details, not just its name.
+
+### Examples
+
+```
+@salesforce find opportunity united -show
+```
+
+The bot replies with up to five opportunities whose names contain
+"united". Each one's name links to it in Salesforce, and below it are its
+Amount, Probability, StageName and CloseDate.
+
+```
+@salesforce find top opportunities 3
+```
+
+The bot replies with the three largest open opportunities, numbered, with
+each one's Amount.
+
+When exactly one record matches, the bot always shows its details. When
+none does, it replies "No records found."
+
+## Notes
+
+* For a link, the bot reads the record's 18-character ID from the link,
+  and looks for it among accounts, contacts and opportunities. The message
+  must start with the link.
+* The details shown for each object type are:
+  * Account: Phone, BillingStreet, BillingCity, BillingState
+  * Contact: Phone, MobilePhone, Email
+  * Opportunity: Amount, Probability, StageName, CloseDate
+
+## Adding commands and object types
+
+Commands and object types are defined in `utils.py`, in the `commands`
+list and the `object_types` dictionary. To support another object type,
+such as `Event`, add it to both. To show the details of links to it, only
+the object type is needed.
+
+To write queries, see Salesforce's
+[SOQL and SOSL reference](https://developer.salesforce.com/docs/atlas.en-us.soql_sosl.meta/soql_sosl/sforce_api_calls_soql_sosl_intro.htm);
+for callbacks, see the
+[simple-salesforce documentation](https://pypi.org/project/simple-salesforce/).
 
 ### Commands
 
-For example: "find contact tim"
+Each command is a dictionary with these keys:
 
-In `utils.py`, the commands are stored in the list `commands`.
+| Key | Required | Type | Description | Default |
+| --- | -------- | ---- | ----------- | ------- |
+| `commands` | Yes | `list[str]` | The phrases a message can start with to run the command. | |
+| `object` | Yes, unless there's a `callback` | `str` | The key of an entry in `object_types`. | |
+| `description` | For `help` | `str` | What the command does. | |
+| `template` | For `help` | `str` | How to use the command, such as `find contact <name>`; also used in the reply to the command with nothing after it. | |
+| `query` | No | `str` | The SOQL query (see below). | `SELECT {} FROM {} WHERE Name LIKE '%{}%' LIMIT {}` |
+| `rank_output` | No | `bool` | Number the records in the reply. | `False` |
+| `force_keys` | No | `list[str]` | Fields to show for every record, even without `-show`. | `[]` |
+| `exclude_keys` | No | `list[str]` | Fields never to show. | `[]` |
+| `show_all_keys` | No | `bool` | Show every record's details, as `-show` does. | `False` |
+| `callback` | No | callable | A function to handle the command instead of a query. | |
 
-Parameter | Required? | Type | Description | Default
---------- | --------- | ---- | ----------- | -------
-commands | [x] | list[str] | What the user should start their command with | `None`
-object | [x] | str | The Salesforce object type in `object_types` | `None`
-query | [ ] | str | The SOQL query to access this object* | `'SELECT {} FROM {} WHERE Name LIKE %\'{}\'% LIMIT {}'`
-description | [x] | str | What does the command do? | `None`
-template | [x] | str | Example of the command | `None`
-rank_output | [ ] | boolean | Should the output be ranked? (1., 2., 3. etc.) | `False`
-force_keys | [ ] | list[str] | Values which should always be shown in the output | `[]`
-callback | [ ] | callable** | Custom handling behaviour | `None`
+The query is filled in with four values, in order: the object type's
+`fields`, its `table`, the text after the command, and the limit. A query
+can use fewer, as long as it uses them in that order: the `find top
+opportunities` query uses the text after the command as its limit.
 
-**Note**: *`query` must have `LIMIT {}` at the end, and the 4 parameters are `fields`, `table` (from `object_types`),
-`args` (the search term), `limit` (the maximum number of terms)
+A callback is called with the text after the command (`args: str`), the
+Salesforce client (`sf: simple_salesforce.Salesforce`) and the command's
+dictionary (`command: Dict[str, Any]`), and returns the reply.
 
-**`callback` must be a function which accepts `args: str`(arguments passed in by the user, including search term),
-`sf: simple_salesforce.api.Salesforce` (the Salesforce handler object, `self.sf`), `command: Dict[str, Any]`
-(the command used from `commands`)
+### Object types
 
-### Object Types
-In `utils.py` the object types are stored in the dictionary `object_types`.
+Each object type is a dictionary with these keys:
 
-The name of each object type corresponds to the `object` referenced in `commands`.
-
-Parameter | Required? | Type | Description
---------- | --------- | ---- | -----------
-fields* | [x] | str | The Salesforce fields to fetch from the database.
-name | [x] | str | The API name of the object**.
-
-**Note**: * This must contain Name and Id, however Id is not displayed.
-** Found in the salesforce object manager.
+| Key | Description |
+| --- | ----------- |
+| `fields` | The fields to fetch, separated by commas. They must include `Id` and `Name`, which the bot uses for the link rather than showing them as fields. |
+| `table` | The object's API name, as shown in Salesforce's Object Manager. |
