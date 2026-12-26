@@ -156,7 +156,12 @@ def main() -> None:
                 bot_name = lib_module.__name__
                 bot_source = "named module"
                 if args.provision:
-                    print("ERROR: Could not load bot's module for '{}'. Exiting now.")
+                    print(
+                        f"ERROR: --provision does not work for '{args.bot}' "
+                        "because it was loaded by module name.\n"
+                        "Install its dependencies yourself (for example, with pip), "
+                        "then run again without --provision."
+                    )
                     sys.exit(1)
 
     if lib_module is None:
