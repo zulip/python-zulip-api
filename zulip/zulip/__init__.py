@@ -146,6 +146,10 @@ def _default_client() -> str:
     return "ZulipPython/" + __version__
 
 
+def _without_key(data: Dict[str, Any], key: str) -> Dict[str, Any]:
+    return {k: v for k, v in data.items() if k != key}
+
+
 def add_default_arguments(
     parser: argparse.ArgumentParser,
     patch_error_handling: bool = True,
@@ -907,7 +911,7 @@ class Client:
         return self.call_endpoint(
             url="messages/%d" % (message_data["message_id"],),
             method="PATCH",
-            request=message_data,
+            request=_without_key(message_data, "message_id"),
         )
 
     def delete_message(self, message_id: int) -> Dict[str, Any]:
@@ -984,7 +988,7 @@ class Client:
         return self.call_endpoint(
             url="messages/{}/reactions".format(reaction_data["message_id"]),
             method="POST",
-            request=reaction_data,
+            request=_without_key(reaction_data, "message_id"),
         )
 
     def remove_reaction(self, reaction_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -1002,7 +1006,7 @@ class Client:
         return self.call_endpoint(
             url="messages/{}/reactions".format(reaction_data["message_id"]),
             method="DELETE",
-            request=reaction_data,
+            request=_without_key(reaction_data, "message_id"),
         )
 
     def get_realm_emoji(self) -> Dict[str, Any]:
@@ -1287,7 +1291,7 @@ class Client:
         return self.call_endpoint(
             url="streams/{}".format(stream_data["stream_id"]),
             method="PATCH",
-            request=stream_data,
+            request=_without_key(stream_data, "stream_id"),
         )
 
     def delete_stream(self, stream_id: int) -> Dict[str, Any]:
@@ -1576,7 +1580,7 @@ class Client:
         return self.call_endpoint(
             url="user_groups/{}".format(group_data["group_id"]),
             method="PATCH",
-            request=group_data,
+            request=_without_key(group_data, "group_id"),
         )
 
     def remove_user_group(self, group_id: int) -> Dict[str, Any]:
