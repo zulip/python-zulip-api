@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import configparser
+import hmac
 import json
 import logging
 import os
@@ -191,7 +192,8 @@ def handle_bot() -> str:
             "configuration file. Do the emails in your botserverrc "
             "match the bot emails on the server?".format(event["bot_email"])
         )
-    if bot_config["token"] != event["token"]:
+    token = event.get("token")
+    if not isinstance(token, str) or not hmac.compare_digest(bot_config["token"], token):
         raise Unauthorized(
             "Request token does not match token found for bot {} in the "
             "Botserver configuration file. Do the outgoing webhooks in "

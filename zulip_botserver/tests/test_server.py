@@ -111,17 +111,53 @@ class BotServerTests(BotServerTestCase):
                 "token": "abcd1234",
             }
         }
-        self.assert_bot_server_response(
-            available_bots=available_bots,
-            bots_config=bots_config,
-            event=dict(
+        with mock.patch(
+            "zulip_botserver.server.hmac.compare_digest", return_value=False
+        ) as mock_compare:
+            self.assert_bot_server_response(
+                available_bots=available_bots,
+                bots_config=bots_config,
+                event=dict(
+                    message={"content": "@**test** test message"},
+                    bot_email="helloworld-bot@zulip.com",
+                    trigger="mention",
+                    token="wrongtoken",  # noqa: S106
+                ),
+                check_success=False,
+            )
+        mock_compare.assert_called_once_with("abcd1234", "wrongtoken")
+
+    def test_missing_or_non_string_bot_token(self) -> None:
+        bots_config = {
+            "helloworld": {
+                "email": "helloworld-bot@zulip.com",
+                "key": "123456789qwertyuiop",
+                "site": "http://localhost",
+                "token": "abcd1234",
+            }
+        }
+        server.bots_config = bots_config
+        for event in (
+            dict(
                 message={"content": "@**test** test message"},
                 bot_email="helloworld-bot@zulip.com",
                 trigger="mention",
-                token="wrongtoken",  # noqa: S106
             ),
-            check_success=False,
-        )
+            dict(
+                message={"content": "@**test** test message"},
+                bot_email="helloworld-bot@zulip.com",
+                trigger="mention",
+                token=None,
+            ),
+            dict(
+                message={"content": "@**test** test message"},
+                bot_email="helloworld-bot@zulip.com",
+                trigger="mention",
+                token=1234,
+            ),
+        ):
+            response = self.app.post(data=json.dumps(event))
+            self.assertEqual(response.status_code, 401)
 
     @mock.patch("logging.error")
     @mock.patch("zulip_bots.lib.StateHandler")
