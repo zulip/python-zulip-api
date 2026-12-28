@@ -37,7 +37,8 @@ class YoutubeHandler:
             assert e.response is not None
             if e.response.json()["error"]["errors"][0]["reason"] == "keyInvalid":
                 bot_handler.quit(
-                    "Invalid key.Follow the instructions in doc.md for setting API key."
+                    "Invalid key. To set an API key, follow the instructions at "
+                    "https://github.com/zulip/python-zulip-api/blob/main/zulip_bots/zulip_bots/bots/youtube/doc.md"
                 )
             else:
                 raise

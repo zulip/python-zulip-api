@@ -45,7 +45,10 @@ class BaremetricsHandler:
 
         try:
             if test_query_data["error"] == "Unauthorized. Token not found (001)":
-                bot_handler.quit("API Key not valid. Please see doc.md to find out how to get it.")
+                bot_handler.quit(
+                    "API Key not valid. To find out how to get it, see "
+                    "https://github.com/zulip/python-zulip-api/blob/main/zulip_bots/zulip_bots/bots/baremetrics/doc.md"
+                )
         except KeyError:
             pass
 

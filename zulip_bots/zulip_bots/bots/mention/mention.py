@@ -31,7 +31,8 @@ class MentionHandler:
                 and test_query_data["error_description"] == "The access token provided is invalid."
             ):
                 bot_handler.quit(
-                    "Access Token Invalid. Please see doc.md to find out how to get it."
+                    "Access Token Invalid. To find out how to get it, see "
+                    "https://github.com/zulip/python-zulip-api/blob/main/zulip_bots/zulip_bots/bots/mention/doc.md"
                 )
         except KeyError:
             pass

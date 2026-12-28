@@ -14,7 +14,8 @@ class MonkeyTestitBot:
         return (
             "Remember to set your api_key first in the config. After "
             "that, to perform a check, mention me and add the website.\n\n"
-            "Check doc.md for more options and setup instructions."
+            "For more options and setup instructions, see "
+            "https://github.com/zulip/python-zulip-api/blob/main/zulip_bots/zulip_bots/bots/monkeytestit/doc.md"
         )
 
     def initialize(self, bot_handler: AbstractBotHandler) -> None:
@@ -23,11 +24,11 @@ class MonkeyTestitBot:
         except NoBotConfigError:
             bot_handler.quit(
                 "Quitting because there's no config file "
-                "supplied. See doc.md for a guide on setting up "
-                "one. If you already know the drill, just create "
+                "supplied. If you already know the drill, just create "
                 'a .conf file with "monkeytestit" as the '
                 "section header and api_key = <your key> for "
-                "the api key."
+                "the api key. For a guide on setting one up, see "
+                "https://github.com/zulip/python-zulip-api/blob/main/zulip_bots/zulip_bots/bots/monkeytestit/doc.md"
             )
 
         self.api_key = self.config.get("api_key")
@@ -35,8 +36,9 @@ class MonkeyTestitBot:
         if not self.api_key:
             bot_handler.quit(
                 "Config file exists, but can't find api_key key "
-                "or value. Perhaps it is misconfigured. Check "
-                "doc.md for details on how to setup the config."
+                "or value. Perhaps it is misconfigured. For details "
+                "on how to set up the config, see "
+                "https://github.com/zulip/python-zulip-api/blob/main/zulip_bots/zulip_bots/bots/monkeytestit/doc.md"
             )
 
         logging.info("Checking validity of API key. This will take a while.")
