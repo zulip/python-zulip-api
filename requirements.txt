@@ -1,4 +1,3 @@
-setuptools
 twine
 pytest
 pytest-cov

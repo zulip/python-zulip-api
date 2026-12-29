@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "zulip"
+dynamic = ["version"]
+description = "Bindings for the Zulip message API"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Zulip Open Source Project", email = "zulip-devel@googlegroups.com" }]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "Topic :: Communications :: Chat",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "backports-datetime-fromisoformat; python_version < '3.11'",
+    "requests[security]>=0.12.1",
+    "distro",
+    "click",
+    "typing_extensions>=4.5.0",
+]
+
+[project.urls]
+Homepage = "https://www.zulip.org/"
+Source = "https://github.com/zulip/python-zulip-api/"
+Documentation = "https://zulip.com/api"
+
+[project.scripts]
+zulip-send = "zulip.send:main"
+zulip-api-examples = "zulip.api_examples:main"
+zulip-matrix-bridge = "integrations.bridge_with_matrix.matrix_bridge:main"
+zulip-api = "zulip.cli:cli"
+
+[tool.hatch.version]
+path = "zulip/__init__.py"
+
+[tool.hatch.build]
+# hatchling applies .gitignore patterns to tracked files too, and the
+# repository's .gitignore ignores zuliprc files; this one is a sample.
+artifacts = ["/zulip/examples/zuliprc"]
+
+[tool.hatch.build.targets.wheel]
+# integrations is importable for the commands above, like
+# zulip-matrix-bridge.
+packages = ["zulip", "integrations"]
+# This also applies to the copy under share/zulip, below.
+exclude = ["test_*.py"]
+
+# The integrations' docs give the paths of their scripts and config
+# files under share/zulip, e.g. /usr/local/share/zulip/integrations/.
+[tool.hatch.build.targets.wheel.shared-data]
+"integrations" = "share/zulip/integrations"

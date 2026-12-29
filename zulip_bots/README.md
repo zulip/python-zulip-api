@@ -21,5 +21,5 @@ zulip_bots  # This directory
 │   ├───test_lib.py  # Backbone for bot unit tests.
 │   ├───test_run.py  # Unit tests for run.py
 │   └───bot_shell.py  # Used to test bots in the command line.
-└───setup.py  # Script for packaging.
+└───pyproject.toml  # Package metadata and build configuration.
 ```

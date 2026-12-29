@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "packaged_helloworld"
+dynamic = ["version"]
+requires-python = ">=3.10"
+
+# `zulip-run-bot --registry packaged_helloworld` finds the bot through
+# this entry point.
+[project.entry-points."zulip_bots.registry"]
+packaged_helloworld = "packaged_helloworld.packaged_helloworld"
+
+[tool.hatch.version]
+path = "packaged_helloworld/__init__.py"
