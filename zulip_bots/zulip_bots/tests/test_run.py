@@ -126,6 +126,34 @@ class TestDefaultArguments(TestCase):
                         zulip_bots.run.main()
                         mock_import_module.assert_called_once_with(bot_module_name)
 
+    @patch("os.path.isfile", return_value=False)
+    def test_provision_with_bot_module_name(self, mock_os_path_isfile: mock.Mock) -> None:
+        bot_module_name = "bot.module.name"
+        mock_bot_module = mock.Mock()
+        mock_bot_module.__name__ = bot_module_name
+        with patch("sys.argv", ["zulip-run-bot", bot_module_name, "--provision"]):
+            with patch("builtins.print") as mock_print:
+                with patch("importlib.import_module", return_value=mock_bot_module):
+                    with self.assertRaises(SystemExit) as cm:
+                        zulip_bots.run.main()
+
+        self.assertEqual(cm.exception.code, 1)
+        mock_print.assert_called_once_with(
+            "ERROR: --provision does not work for 'bot.module.name' "
+            "because it was loaded by module name.\n"
+            "Install its dependencies yourself (for example, with pip), "
+            "then run again without --provision."
+        )
+
+    def test_run_bot_that_does_not_exist(self) -> None:
+        with patch("sys.argv", ["zulip-run-bot", "no_such_bot"]):
+            with patch("builtins.print") as mock_print:
+                with self.assertRaises(SystemExit) as cm:
+                    zulip_bots.run.main()
+
+        self.assertEqual(cm.exception.code, 1)
+        mock_print.assert_called_once_with("ERROR: Could not load bot module. Exiting now.")
+
 
 class TestBotLib(TestCase):
     def test_extract_query_without_mention(self) -> None:
