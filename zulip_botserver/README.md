@@ -21,6 +21,13 @@ The format for a configuration file is:
     token=abcd1234
     bot-config-file=helloworld.conf
 
+`key` is the bot's API key, and `token` is the token of the bot's
+outgoing webhook in Zulip; the botserver rejects a request whose token
+does not match the one in the config. The `zuliprc` you download from
+the bot's settings page contains `email`, `key` and `site`, but not
+`token`, so copy the outgoing webhook token from the bot's settings into
+your config file.
+
 Is passed `--use-env-vars` instead of `--config-file`, the
 configuration can instead be provided via the `ZULIP_BOTSERVER_CONFIG`
 environment variable.  This should be a JSON-formatted dictionary of
