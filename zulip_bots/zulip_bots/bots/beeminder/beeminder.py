@@ -64,7 +64,7 @@ at syntax by: @mention-botname help"
             if r.status_code == 401:  # Handles case of invalid key and missing key
                 return "Error. Check your key!"
             else:
-                return f"Error occured : {r.status_code}"  # Occures in case of unprocessable entity
+                return f"Error occurred : {r.status_code}"  # Occurs in case of unprocessable entity
         else:
             datapoint_link = f"https://www.beeminder.com/{username}/{goalname}"
             return f"[Datapoint]({datapoint_link}) created."  # Handles the case of successful datapoint creation
