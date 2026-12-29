@@ -18,10 +18,14 @@ class TestConverterBot(BotTestCase, DefaultTests):
                 "for help on using the converter.\n",
             ),
             ("2 m cm", "2 m = 200.0 cm\n"),
+            ("0 m cm", "0 m = 0.0 cm\n"),
+            ("-32 fahrenheit celsius", "-32 fahrenheit = -35.555538 celsius\n"),
             ("12.0 celsius fahrenheit", "12.0 celsius = 53.600054 fahrenheit\n"),
             ("0.002 kilometer millimile", "0.002 kilometer = 1.2427424 millimile\n"),
             ("3 megabyte kilobit", "3 megabyte = 24576.0 kilobit\n"),
             ("foo m cm", "`foo` is not a valid number. " + utils.QUICK_HELP + "\n"),
+            ("nan m cm", "`nan` is not a valid number. " + utils.QUICK_HELP + "\n"),
+            ("inf m cm", "`inf` is not a valid number. " + utils.QUICK_HELP + "\n"),
             (
                 "@convert help",
                 "1. conversion: Too few arguments given. "

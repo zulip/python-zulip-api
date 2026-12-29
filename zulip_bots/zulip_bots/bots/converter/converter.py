@@ -1,7 +1,7 @@
 # See readme.md for instructions on running this code.
 
 import copy
-from math import floor, log10
+from math import floor, isfinite, log10
 from typing import Any, Dict, List
 
 from zulip_bots.bots.converter import utils
@@ -10,11 +10,11 @@ from zulip_bots.lib import AbstractBotHandler
 
 def is_float(value: Any) -> bool:
     try:
-        float(value)
+        num = float(value)
     except ValueError:
         return False
 
-    return True
+    return isfinite(num)
 
 
 # Rounds the number 'x' to 'digits' significant digits.
@@ -25,6 +25,8 @@ def is_float(value: Any) -> bool:
 
 
 def round_to(x: float, digits: int) -> float:
+    if x == 0:
+        return 0.0
     return round(x, digits - int(floor(log10(abs(x)))))
 
 
