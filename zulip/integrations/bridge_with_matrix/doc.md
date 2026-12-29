@@ -55,7 +55,7 @@ you're looking to mirror an IRC channel in particular, we recommend our
     topic = "{{ integration_display_name }} mirror"
     [matrix]
     host = https://matrix.org
-    username = <your matrix username>
+    mxid = <your matrix ID, e.g. @username:matrix.org>
     password = <your matrix password>
     room_id = #room:matrix.org
     ```
