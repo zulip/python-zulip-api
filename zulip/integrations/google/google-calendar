@@ -32,6 +32,8 @@ CLIENT_SECRET_FILE = "client_secret.json"  # noqa: S105
 CLIENT_SECRET_PATH = os.path.join(HOME_DIR, CLIENT_SECRET_FILE)
 
 
+# The fields are used as keys in the google-calendar section of zuliprc,
+# and the field names match the command-line options.
 @dataclass
 class GoogleCalendarOptions:
     calendar_id: str = "primary"
@@ -39,8 +41,8 @@ class GoogleCalendarOptions:
     channel: Optional[str] = None
     topic: str = "calendar-reminders"
     noauth_local_webserver: bool = False
-    tokens_path: str = TOKENS_PATH
-    client_secret_path: str = CLIENT_SECRET_PATH
+    tokens_file: str = TOKENS_PATH
+    client_secret_file: str = CLIENT_SECRET_PATH
     format_message: Optional[str] = None
 
 
@@ -114,7 +116,6 @@ parser.add_argument(
         "The path to the file containing the client secret for the Google Calendar API. "
         f"By default, the client secret file is assumed to be at {CLIENT_SECRET_PATH}."
     ),
-    dest="client_secret_path",
 )
 parser.add_argument(
     "--tokens-file",
@@ -122,7 +123,6 @@ parser.add_argument(
         "The path to the file containing the tokens for the Google Calendar API. "
         f"By default, the tokens file is generated at {TOKENS_PATH} after the first run."
     ),
-    dest="tokens_path",
 )
 parser.add_argument(
     "-n",
@@ -178,13 +178,15 @@ def load_config_options(config_path: Optional[str]) -> GoogleCalendarOptions:
     config_values: Dict[str, Any] = {}
     if section in config:
         for key in config[section]:
-            if key in valid_keys:
+            # Keys are spelled like the command-line options, e.g. tokens-file.
+            field = key.replace("-", "_")
+            if field in valid_keys:
                 # Parse int and bool options; the others are strings.
                 get_value = {int: config.getint, bool: config.getboolean}.get(
-                    GoogleCalendarOptions.__annotations__[key], config.get
+                    GoogleCalendarOptions.__annotations__[field], config.get
                 )
-                config_values[key] = get_value(section, key)
-                logging.info("Setting key: %s to %s", key, config_values[key])
+                config_values[field] = get_value(section, key)
+                logging.info("Setting key: %s to %s", field, config_values[field])
             else:
                 logging.warning(
                     "Unknown key %s in section %s of config file %s", key, section, config_path
@@ -233,8 +235,8 @@ def get_credentials() -> Credentials:
             os.path.join(os.path.dirname(os.path.realpath(__file__)), "get-google-credentials")
         )["get_credentials"]
         return fetch_creds(
-            calendar_options.tokens_path,
-            calendar_options.client_secret_path,
+            calendar_options.tokens_file,
+            calendar_options.client_secret_file,
             SCOPES,
             calendar_options.noauth_local_webserver,
         )
