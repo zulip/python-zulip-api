@@ -65,7 +65,7 @@ sent: Set[Tuple[str, datetime.datetime]] = set()
 sys.path.append(os.path.dirname(__file__))
 
 usage = r"""google-calendar [--config-file PATH_TO_ZULIPRC_OF_BOT]
-                       [--interval MINUTES] [--calendar CALENDAR_ID]
+                       [--interval MINUTES] [--calendar-id CALENDAR_ID]
                        [--channel CHANNEL_NAME] [--topic TOPIC_NAME]
                        [--client-secret-file PATH_TO_CLIENT_SECRET_FILE]
                        [--tokens-file PATH_TO_GOOGLE_TOKENS_FILE]
@@ -86,8 +86,9 @@ parser.add_argument(
     help="Minutes before event for reminder [default: 30]",
 )
 parser.add_argument(
+    "--calendar-id",
+    # Kept for backward compatibility.
     "--calendar",
-    dest="calendar_id",
     help=(
         "The ID of the calendar you want to receive reminders from. "
         "By default, the primary calendar is used."
