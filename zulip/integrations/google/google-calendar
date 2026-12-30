@@ -185,7 +185,17 @@ def load_config_options(config_path: Optional[str]) -> GoogleCalendarOptions:
                 get_value = {int: config.getint, bool: config.getboolean}.get(
                     GoogleCalendarOptions.__annotations__[field], config.get
                 )
-                config_values[field] = get_value(section, key)
+                try:
+                    config_values[field] = get_value(section, key)
+                except ValueError as e:
+                    logging.error(
+                        "Invalid value for key %s in section %s of config file %s: %s",
+                        key,
+                        section,
+                        config_path,
+                        e,
+                    )
+                    sys.exit(1)
                 logging.info("Setting key: %s to %s", field, config_values[field])
             else:
                 logging.warning(
