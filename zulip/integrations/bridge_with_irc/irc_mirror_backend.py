@@ -1,6 +1,7 @@
 import logging
 import multiprocessing as mp
 import sys
+from multiprocessing.process import BaseProcess
 from typing import Any, Dict, Optional
 
 import irc.bot
@@ -27,6 +28,7 @@ class IRCBot(irc.bot.SingleServerIRCBot):
         self.topic = topic
         self.IRC_DOMAIN = server
         self.nickserv_password = nickserv_password
+        self.z2i: Optional[BaseProcess] = None
         # Make sure the bot is subscribed to the stream
         self.check_subscription_or_die()
         # Initialize IRC bot after proper connection to Zulip server has been confirmed.
@@ -36,6 +38,17 @@ class IRCBot(irc.bot.SingleServerIRCBot):
             )
         else:
             irc.bot.SingleServerIRCBot.__init__(self, [(server, port)], nickname, nickname)
+
+    def stop_zulip_to_irc(self) -> None:
+        if self.z2i is None:
+            return
+        if self.z2i.is_alive():
+            self.z2i.terminate()
+            self.z2i.join(timeout=5)
+            if self.z2i.is_alive():
+                self.z2i.kill()
+                self.z2i.join()
+        self.z2i = None
 
     def zulip_sender(self, sender_string: str) -> str:
         nick = sender_string.split("!")[0]
@@ -55,6 +68,9 @@ class IRCBot(irc.bot.SingleServerIRCBot):
 
     def on_nicknameinuse(self, c: ServerConnection, e: Event) -> None:
         c.nick(c.get_nickname().replace("_zulip", "__zulip"))
+
+    def on_disconnect(self, c: ServerConnection, e: Event) -> None:
+        self.stop_zulip_to_irc()
 
     def on_welcome(self, c: ServerConnection, e: Event) -> None:
         if len(self.nickserv_password) > 0:
@@ -97,8 +113,14 @@ class IRCBot(irc.bot.SingleServerIRCBot):
             self.zulip_client.ensure_session()
             self.zulip_client.call_on_each_message(forward_to_irc)
 
-        z2i = mp.Process(target=forward_zulip_to_irc)
-        z2i.start()
+        self.stop_zulip_to_irc()
+        # Explicitly request the "fork" start method: Python 3.14+ defaults to
+        # "forkserver" on Linux, which cannot pickle forward_zulip_to_irc's
+        # closure over the IRC connection. Fork is unsafe on macOS and
+        # unavailable on Windows.
+        ctx = mp.get_context("fork")
+        self.z2i = ctx.Process(target=forward_zulip_to_irc, daemon=True)
+        self.z2i.start()
 
     def on_privmsg(self, c: ServerConnection, e: Event) -> None:
         content = e.arguments[0]
