@@ -10,35 +10,77 @@ import traceback
 
 import zulip
 
-usage = """./irc-mirror.py --irc-server=IRC_SERVER --channel=<CHANNEL> --nick-prefix=<NICK> --stream=<STREAM> [optional args]
+usage = """%(prog)s --irc-server=ADDRESS --irc-channel=CHANNEL --nick-prefix=NICK [optional args]
 
 Example:
-
-./irc-mirror.py --irc-server=127.0.0.1 --channel='#test' --nick-prefix=username --stream='test' --topic='#mypy'
-
---stream is a Zulip stream.
---topic is a Zulip topic, is optionally specified, defaults to "IRC".
-Optional arguments:
---nickserv-pw is a password for the nickserv.
---sasl-password is a password for SASL authentication.
+  %(prog)s --irc-server=127.0.0.1 --irc-channel='#test' --nick-prefix=username --zulip-channel='test' --zulip-topic='#mypy'
 
 Specify your Zulip API credentials and server in a ~/.zuliprc file or using the options.
-
-Note that "_zulip" will be automatically appended to the IRC nick provided
 """
 
 if __name__ == "__main__":
-    parser = zulip.add_default_arguments(
-        argparse.ArgumentParser(usage=usage), allow_provisioning=True
+    parser = argparse.ArgumentParser(
+        usage=usage,
+        formatter_class=lambda prog: argparse.HelpFormatter(prog, max_help_position=80),
     )
-    parser.add_argument("--irc-server", default=None)
-    parser.add_argument("--port", type=int, default=6667)
-    parser.add_argument("--nick-prefix", default=None)
-    parser.add_argument("--channel", default=None)
-    parser.add_argument("--stream", default="general")
-    parser.add_argument("--topic", default="IRC")
-    parser.add_argument("--nickserv-pw", default="")
-    parser.add_argument("--sasl-password", default=None)
+    # --provision only installs the dependencies, so it needs no other options.
+    provisioning = "--provision" in sys.argv
+    required = parser.add_argument_group("Required")
+    required.add_argument(
+        "--irc-server",
+        help="IRC server address",
+        metavar="ADDRESS",
+        required=not provisioning,
+    )
+    required.add_argument(
+        "--irc-channel",
+        "--channel",
+        help="IRC channel",
+        metavar="CHANNEL",
+        required=not provisioning,
+    )
+    required.add_argument(
+        "--nick-prefix",
+        help='IRC nickname ("_zulip" will be appended)',
+        metavar="NICK",
+        required=not provisioning,
+    )
+    parser.add_argument(
+        "--irc-port",
+        "--port",
+        help="IRC server port (default: %(default)s)",
+        metavar="PORT",
+        type=int,
+        default=6667,
+    )
+    parser.add_argument(
+        "--zulip-channel",
+        "--stream",
+        help="Zulip channel (default: %(default)s)",
+        metavar="CHANNEL",
+        default="general",
+    )
+    parser.add_argument(
+        "--zulip-topic",
+        "--topic",
+        help="Zulip topic, within the specified Zulip channel (default: %(default)s)",
+        metavar="TOPIC",
+        default="IRC",
+    )
+    parser.add_argument(
+        "--nickserv-pw",
+        help="Password for IRC nickserv",
+        metavar="PASS",
+        default="",
+    )
+    parser.add_argument(
+        "--sasl-password",
+        help="Password for IRC SASL authentication",
+        metavar="PASS",
+        default=None,
+    )
+
+    parser = zulip.add_default_arguments(parser, allow_provisioning=True)
 
     options = parser.parse_args()
     # Setting the client to irc_mirror is critical for this to work
@@ -54,19 +96,16 @@ if __name__ == "__main__":
         )
         sys.exit(1)
 
-    if options.irc_server is None or options.nick_prefix is None or options.channel is None:
-        parser.error("Missing required argument")
-
     nickname = options.nick_prefix + "_zulip"
     bot = IRCBot(
         zulip_client,
-        options.stream,
-        options.topic,
-        options.channel,
+        options.zulip_channel,
+        options.zulip_topic,
+        options.irc_channel,
         nickname,
         options.irc_server,
         options.nickserv_pw,
-        options.port,
+        options.irc_port,
         sasl_password=options.sasl_password,
     )
     bot.start()
