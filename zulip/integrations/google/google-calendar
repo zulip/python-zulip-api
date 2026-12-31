@@ -206,7 +206,7 @@ def get_credentials() -> Credentials:
         sys.exit(1)
 
 
-def populate_events() -> Optional[None]:
+def populate_events() -> None:
     credentials = get_credentials()
     service = build("calendar", "v3", credentials=credentials)
 
@@ -278,7 +278,7 @@ def construct_message_from_event(event: Event) -> str:
     time_period = (
         "today"
         if event["start"].hour == 0 and event["start"].minute == 0
-        else f"""scheduled from {event["start"].strftime('%H:%M')} to {event["end"].strftime('%H:%M')}"""
+        else f"""scheduled from {event["start"].strftime("%H:%M")} to {event["end"].strftime("%H:%M")}"""
     )
     location = f""", at {event["location"]},""" if event["location"] else ""
     description = f"""\n> {event["description"]}\n""" if event["description"] else ""
@@ -315,7 +315,7 @@ def send_reminder_message(message: str, key: Tuple[str, datetime.datetime]) -> N
     sent.add(key)
 
 
-def send_reminders() -> Optional[None]:
+def send_reminders() -> None:
     now = datetime.datetime.now(tz=pytz.utc)
 
     for event in events:
