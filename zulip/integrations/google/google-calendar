@@ -170,7 +170,7 @@ def load_config_options(config_path: Optional[str]) -> GoogleCalendarOptions:
     # Read values as they are written, including any % signs.
     config = ConfigParser(interpolation=None)
     try:
-        config.read(config_path)
+        config.read(config_path, encoding="utf-8")
     except Exception:
         logging.exception("Error reading config file %s", config_path)
 
