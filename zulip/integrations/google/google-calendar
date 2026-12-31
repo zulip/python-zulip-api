@@ -166,7 +166,8 @@ def load_config_options(config_path: Optional[str]) -> GoogleCalendarOptions:
         return GoogleCalendarOptions()
 
     logging.info("Loading Google Calendar configuration from %s", config_path)
-    config = ConfigParser()
+    # Read values as they are written, including any % signs.
+    config = ConfigParser(interpolation=None)
     try:
         config.read(config_path)
     except Exception:
