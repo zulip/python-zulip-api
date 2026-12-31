@@ -111,7 +111,7 @@ parser.add_argument(
     "--client-secret-file",
     help=(
         "The path to the file containing the client secret for the Google Calendar API. "
-        "By default, the client secret file is assumed to be at {CLIENT_SECRET_PATH}."
+        f"By default, the client secret file is assumed to be at {CLIENT_SECRET_PATH}."
     ),
     dest="client_secret_path",
 )
