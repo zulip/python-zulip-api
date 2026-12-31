@@ -279,7 +279,8 @@ def construct_message_from_event(event: Event) -> str:
         return decoded_message
 
     time_period = (
-        "today"
+        # Reminders for all-day events are sent before their day starts.
+        "tomorrow"
         if event["all_day"]
         else f"""scheduled from {event["start"].strftime("%H:%M")} to {event["end"].strftime("%H:%M")}"""
     )
