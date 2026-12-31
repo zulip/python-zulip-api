@@ -286,7 +286,7 @@ def populate_events() -> Optional[None]:
                 "id": event["id"],
                 "start": get_start_or_end(event, "start"),
                 "end": get_start_or_end(event, "end"),
-                "summary": event.get("summary", "(No Title)"),
+                "summary": event.get("summary", ""),
                 "description": event.get("description", ""),
                 "html_link": event["htmlLink"],
                 "location": event.get("location", ""),
@@ -300,7 +300,7 @@ def construct_message_from_event(event: Event) -> str:
         message = calendar_options.format_message.format(
             start=event["start"].strftime("%Y-%m-%d %H:%M"),
             end=event["end"].strftime("%Y-%m-%d %H:%M"),
-            title=event["summary"],
+            title=event["summary"] or "{No title}",
             description=event["description"] or "{No description}",
             calendar_link=event["html_link"],
             location=event["location"] or "{No location}",
@@ -319,7 +319,8 @@ def construct_message_from_event(event: Event) -> str:
         f"""\n[Join call]({event["hangout_link"]}).""" if event["hangout_link"] else ""
     )
 
-    message = f"""[{event["summary"]}]({event["html_link"]}){location} is {time_period}.{description}{google_meet_link}"""
+    title = event["summary"] or "(No title)"
+    message = f"""[{title}]({event["html_link"]}){location} is {time_period}.{description}{google_meet_link}"""
 
     return message
 
