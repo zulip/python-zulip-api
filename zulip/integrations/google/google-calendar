@@ -88,36 +88,66 @@ parser.add_argument(
 parser.add_argument(
     "--calendar",
     dest="calendar_id",
-    help="The ID of the calendar you want to receive reminders from. By default, the primary calendar is used.",
+    help=(
+        "The ID of the calendar you want to receive reminders from. "
+        "By default, the primary calendar is used."
+    ),
 )
 parser.add_argument(
     "--channel",
-    help="The channel to which to send the reminders to. By default, messages are sent to the DMs of the bot owner.",
+    help=(
+        "The channel to which to send the reminders to. "
+        "By default, messages are sent to the DMs of the bot owner."
+    ),
 )
 parser.add_argument(
     "--topic",
-    help="The topic to which to send the reminders to. Ignored if --channel is unspecified. 'calendar-reminders' is used as the default topic name.",
+    help=(
+        "The topic to which to send the reminders to. Ignored if --channel is unspecified. "
+        "'calendar-reminders' is used as the default topic name."
+    ),
 )
 parser.add_argument(
     "--client-secret-file",
-    help="The path to the file containing the client secret for the Google Calendar API. By default, the client secret file is assumed to be at {CLIENT_SECRET_PATH}.",
+    help=(
+        "The path to the file containing the client secret for the Google Calendar API. "
+        "By default, the client secret file is assumed to be at {CLIENT_SECRET_PATH}."
+    ),
     dest="client_secret_path",
 )
 parser.add_argument(
     "--tokens-file",
-    help=f"The path to the file containing the tokens for the Google Calendar API. By default, the tokens file is generated at {TOKENS_PATH} after the first run.",
+    help=(
+        "The path to the file containing the tokens for the Google Calendar API. "
+        f"By default, the tokens file is generated at {TOKENS_PATH} after the first run."
+    ),
     dest="tokens_path",
 )
 parser.add_argument(
     "-n",
     "--noauth_local_webserver",
     action="store_true",
-    help="The default authorization process runs a local web server, which requires a browser on the same machine. For non-interactive environments and machines without browser access, e.g., remote servers, this option allows manual authorization. The authorization URL is printed, which the user can copy into a browser, copy the resulting authorization code, and paste back into the command line.",
+    help=(
+        "The default authorization process runs a local web server, which requires a browser on the "
+        "same machine. For non-interactive environments and machines without browser access, e.g., "
+        "remote servers, this option allows manual authorization. The authorization URL is printed, "
+        "which the user can copy into a browser, copy the resulting authorization code, and paste "
+        "back into the command line."
+    ),
 )
 parser.add_argument(
     "-f",
     "--format-message",
-    help="A Python f-string to use to format the markdown message template. This option overrides the default message template. The f-string can use the following variables: start, end, title, description, calendar_link, location, google_meet_link.\nNote that the title, description, location, and google_meet_link variables are optional for Google Calendar events, and hence may be empty. Empty fields are displayed as {No title}, {No description}, {No location}, and {No link} in the message template.",
+    help=(
+        "A Python f-string to use to format the markdown message template. "
+        "This option overrides the default message template. "
+        "The f-string can use the following variables: "
+        "start, end, title, description, calendar_link, location, google_meet_link. "
+        "Note that the title, description, location, and google_meet_link variables are optional "
+        "for Google Calendar events, and hence may be empty. "
+        "Empty fields are displayed as {No title}, {No description}, {No location}, and {No link} "
+        "in the message template."
+    ),
 )
 commandline_options = parser.parse_args()
 if commandline_options.verbose:
