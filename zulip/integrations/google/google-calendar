@@ -322,6 +322,9 @@ def send_reminder_message(message: str, key: Tuple[str, datetime.datetime]) -> N
 def send_reminders() -> None:
     now = datetime.datetime.now(tz=pytz.utc)
 
+    # TODO: Add an option for when to send the reminders for all-day events, such
+    # as 9:00 on that day, or 17:00 the day before. All-day events start at
+    # midnight, so with the default interval, their reminders are sent at 23:30.
     for event in events:
         dt = event["start"] - now
         if dt.days == 0 and dt.seconds < 60 * calendar_options.interval:
