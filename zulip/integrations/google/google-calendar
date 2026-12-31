@@ -278,12 +278,16 @@ def construct_message_from_event(event: Event) -> str:
         decoded_message = bytes(message, "utf-8").decode("unicode_escape")
         return decoded_message
 
-    time_period = (
+    today = datetime.datetime.now(event["start"].tzinfo).date()
+    days_left = (event["start"].date() - today).days
+    day = "tomorrow" if days_left == 1 else f"""on {event["start"].date()}"""
+    if event["all_day"]:
         # Reminders for all-day events are sent before their day starts.
-        "tomorrow"
-        if event["all_day"]
-        else f"""scheduled from {event["start"].strftime("%H:%M")} to {event["end"].strftime("%H:%M")}"""
-    )
+        time_period = day
+    else:
+        time_period = f"""scheduled from {event["start"].strftime("%H:%M")} to {event["end"].strftime("%H:%M")}"""
+        if days_left > 0:
+            time_period += f" {day}"
     location = f""", at {event["location"]},""" if event["location"] else ""
     description = f"""\n> {event["description"]}\n""" if event["description"] else ""
     google_meet_link = (
@@ -327,7 +331,7 @@ def send_reminders() -> None:
     # midnight, so with the default interval, their reminders are sent at 23:30.
     for event in events:
         dt = event["start"] - now
-        if dt.days == 0 and dt.seconds < 60 * calendar_options.interval:
+        if 0 <= dt.total_seconds() < 60 * calendar_options.interval:
             # The unique key includes the start time due to repeating events.
             key = (event["id"], event["start"])
             if key not in sent:
