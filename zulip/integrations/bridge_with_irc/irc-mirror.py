@@ -46,6 +46,8 @@ if __name__ == "__main__":
 
     try:
         zulip_client = zulip.init_from_options(options)
+    except zulip.UnrecoverableNetworkError as e:
+        sys.exit(f"{parser.prog}: error: {e}\n{e.__cause__}")
     except zulip.ZulipError as e:
         parser.error(str(e))
 
