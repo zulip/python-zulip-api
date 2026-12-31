@@ -48,6 +48,8 @@ class Event(TypedDict):
     id: str
     start: datetime.datetime
     end: datetime.datetime
+    # All-day events have no times: their start and end are stored as midnight.
+    all_day: bool
     html_link: str
     # The following fields are optional, and may not be present in all events.
     summary: str
@@ -252,6 +254,7 @@ def populate_events() -> None:
                 "id": event["id"],
                 "start": get_start_or_end(event, "start"),
                 "end": get_start_or_end(event, "end"),
+                "all_day": "date" in event["start"],
                 "summary": event.get("summary", "(No Title)"),
                 "description": event.get("description", ""),
                 "html_link": event["htmlLink"],
@@ -277,7 +280,7 @@ def construct_message_from_event(event: Event) -> str:
 
     time_period = (
         "today"
-        if event["start"].hour == 0 and event["start"].minute == 0
+        if event["all_day"]
         else f"""scheduled from {event["start"].strftime("%H:%M")} to {event["end"].strftime("%H:%M")}"""
     )
     location = f""", at {event["location"]},""" if event["location"] else ""
