@@ -222,6 +222,12 @@ if calendar_options.format_message:
     # Allow line breaks to be written as \n, as they are hard to enter in
     # command line options and zuliprc values.
     calendar_options.format_message = calendar_options.format_message.replace("\\n", "\n")
+    try:
+        # Try out the template, as a mistake in it would make every reminder fail.
+        calendar_options.format_message.format(**dict.fromkeys(TEMPLATE_VARIABLES, ""))
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError) as e:
+        logging.error("Invalid message template: %r", e)
+        sys.exit(1)
 
 zulip_client = zulip.init_from_options(commandline_options)
 
