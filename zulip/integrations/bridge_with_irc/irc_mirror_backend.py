@@ -97,7 +97,14 @@ class IRCBot(irc.bot.SingleServerIRCBot):
             self.zulip_client.ensure_session()
             self.zulip_client.call_on_each_message(forward_to_irc)
 
-        z2i = mp.Process(target=forward_zulip_to_irc)
+        # https://docs.python.org/3/whatsnew/3.14.html#multiprocessing
+        # Fork explicitly - the default start methods (spawn, forkserver)
+        # can't pickle this closure.
+        # Needing fork, the bridge can't run on Windows, and likely crashes on
+        # macOS (untested), where the child's HTTP requests read the system
+        # proxy settings, which crashes after a fork:
+        # https://github.com/python/cpython/issues/75999
+        z2i = mp.get_context("fork").Process(target=forward_zulip_to_irc)
         z2i.start()
 
     def on_privmsg(self, c: ServerConnection, e: Event) -> None:
