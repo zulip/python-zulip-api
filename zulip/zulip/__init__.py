@@ -155,7 +155,12 @@ def add_default_arguments(
 
         def custom_error_handling(self: argparse.ArgumentParser, message: str) -> None:
             self.print_help(sys.stderr)
-            self.exit(2, f"{self.prog}: error: {message}\n")
+            error = f"{self.prog}: error: {message}"
+            if sys.stderr.isatty() and not os.environ.get("NO_COLOR"):
+                red = "\033[91m"
+                reset = "\033[0m"
+                error = f"{red}{error}{reset}"
+            self.exit(2, f"{error}\n")
 
         parser.error = types.MethodType(custom_error_handling, parser)  # type: ignore[method-assign] # patching function
 
