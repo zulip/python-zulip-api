@@ -48,6 +48,8 @@ class Event(TypedDict):
     id: str
     start: datetime.datetime
     end: datetime.datetime
+    # All-day events have no times: their start and end are stored as midnight.
+    all_day: bool
     html_link: str
     # The following fields are optional, and may not be present in all events.
     summary: str
@@ -206,25 +208,29 @@ def get_credentials() -> Credentials:
         sys.exit(1)
 
 
-def populate_events() -> Optional[None]:
+def populate_events() -> None:
     credentials = get_credentials()
     service = build("calendar", "v3", credentials=credentials)
 
-    now = datetime.datetime.now(pytz.utc).isoformat()
-    feed = (
-        service.events()
-        .list(
-            calendarId=calendar_options.calendar_id,
-            timeMin=now,
-            maxResults=5,
-            singleEvents=True,
-            orderBy="startTime",
-        )
-        .execute()
+    now = datetime.datetime.now(pytz.utc)
+    # Fetch a day beyond the reminder interval, so that reminders are still
+    # sent if later downloads fail. timeMin filters by end time, so events in
+    # progress are included, and skipped by send_reminders().
+    request = service.events().list(
+        calendarId=calendar_options.calendar_id,
+        timeMin=now.isoformat(),
+        timeMax=(now + datetime.timedelta(days=1, minutes=calendar_options.interval)).isoformat(),
+        singleEvents=True,
+        orderBy="startTime",
     )
+    items: List[Dict[str, Any]] = []
+    while request is not None:
+        feed = request.execute()
+        items += feed["items"]
+        request = service.events().list_next(request, feed)
 
     events.clear()
-    for event in feed["items"]:
+    for event in items:
 
         def get_start_or_end(event: Dict[str, Any], field_name: str) -> datetime.datetime:
             try:
@@ -248,6 +254,7 @@ def populate_events() -> Optional[None]:
                 "id": event["id"],
                 "start": get_start_or_end(event, "start"),
                 "end": get_start_or_end(event, "end"),
+                "all_day": "date" in event["start"],
                 "summary": event.get("summary", "(No Title)"),
                 "description": event.get("description", ""),
                 "html_link": event["htmlLink"],
@@ -271,11 +278,16 @@ def construct_message_from_event(event: Event) -> str:
         decoded_message = bytes(message, "utf-8").decode("unicode_escape")
         return decoded_message
 
-    time_period = (
-        "today"
-        if event["start"].hour == 0 and event["start"].minute == 0
-        else f"""scheduled from {event["start"].strftime('%H:%M')} to {event["end"].strftime('%H:%M')}"""
-    )
+    today = datetime.datetime.now(event["start"].tzinfo).date()
+    days_left = (event["start"].date() - today).days
+    day = "tomorrow" if days_left == 1 else f"""on {event["start"].date()}"""
+    if event["all_day"]:
+        # Reminders for all-day events are sent before their day starts.
+        time_period = day
+    else:
+        time_period = f"""scheduled from {event["start"].strftime("%H:%M")} to {event["end"].strftime("%H:%M")}"""
+        if days_left > 0:
+            time_period += f" {day}"
     location = f""", at {event["location"]},""" if event["location"] else ""
     description = f"""\n> {event["description"]}\n""" if event["description"] else ""
     google_meet_link = (
@@ -311,12 +323,15 @@ def send_reminder_message(message: str, key: Tuple[str, datetime.datetime]) -> N
     sent.add(key)
 
 
-def send_reminders() -> Optional[None]:
+def send_reminders() -> None:
     now = datetime.datetime.now(tz=pytz.utc)
 
+    # TODO: Add an option for when to send the reminders for all-day events, such
+    # as 9:00 on that day, or 17:00 the day before. All-day events start at
+    # midnight, so with the default interval, their reminders are sent at 23:30.
     for event in events:
         dt = event["start"] - now
-        if dt.days == 0 and dt.seconds < 60 * calendar_options.interval:
+        if 0 <= dt.total_seconds() < 60 * calendar_options.interval:
             # The unique key includes the start time due to repeating events.
             key = (event["id"], event["start"])
             if key not in sent:
