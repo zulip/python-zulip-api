@@ -32,6 +32,8 @@ CLIENT_SECRET_FILE = "client_secret.json"  # noqa: S105
 CLIENT_SECRET_PATH = os.path.join(HOME_DIR, CLIENT_SECRET_FILE)
 
 
+# The fields are used as keys in the google-calendar section of zuliprc,
+# and the field names match the command-line options.
 @dataclass
 class GoogleCalendarOptions:
     calendar_id: str = "primary"
@@ -39,8 +41,8 @@ class GoogleCalendarOptions:
     channel: Optional[str] = None
     topic: str = "calendar-reminders"
     noauth_local_webserver: bool = False
-    tokens_path: str = TOKENS_PATH
-    client_secret_path: str = CLIENT_SECRET_PATH
+    tokens_file: str = TOKENS_PATH
+    client_secret_file: str = CLIENT_SECRET_PATH
     format_message: Optional[str] = None
 
 
@@ -65,7 +67,7 @@ sent: Set[Tuple[str, datetime.datetime]] = set()
 sys.path.append(os.path.dirname(__file__))
 
 usage = r"""google-calendar [--config-file PATH_TO_ZULIPRC_OF_BOT]
-                       [--interval MINUTES] [--calendar CALENDAR_ID]
+                       [--interval MINUTES] [--calendar-id CALENDAR_ID]
                        [--channel CHANNEL_NAME] [--topic TOPIC_NAME]
                        [--client-secret-file PATH_TO_CLIENT_SECRET_FILE]
                        [--tokens-file PATH_TO_GOOGLE_TOKENS_FILE]
@@ -86,38 +88,67 @@ parser.add_argument(
     help="Minutes before event for reminder [default: 30]",
 )
 parser.add_argument(
+    "--calendar-id",
+    # Kept for backward compatibility.
     "--calendar",
-    dest="calendar_id",
-    help="The ID of the calendar you want to receive reminders from. By default, the primary calendar is used.",
+    help=(
+        "The ID of the calendar you want to receive reminders from. "
+        "By default, the primary calendar is used."
+    ),
 )
 parser.add_argument(
     "--channel",
-    help="The channel to which to send the reminders to. By default, messages are sent to the DMs of the bot owner.",
+    help=(
+        "The channel to which to send the reminders to. "
+        "By default, messages are sent to the DMs of the bot owner."
+    ),
 )
 parser.add_argument(
     "--topic",
-    help="The topic to which to send the reminders to. Ignored if --channel is unspecified. 'calendar-reminders' is used as the default topic name.",
+    help=(
+        "The topic to which to send the reminders to. Ignored if --channel is unspecified. "
+        "'calendar-reminders' is used as the default topic name."
+    ),
 )
 parser.add_argument(
     "--client-secret-file",
-    help="The path to the file containing the client secret for the Google Calendar API. By default, the client secret file is assumed to be at {CLIENT_SECRET_PATH}.",
-    dest="client_secret_path",
+    help=(
+        "The path to the file containing the client secret for the Google Calendar API. "
+        f"By default, the client secret file is assumed to be at {CLIENT_SECRET_PATH}."
+    ),
 )
 parser.add_argument(
     "--tokens-file",
-    help=f"The path to the file containing the tokens for the Google Calendar API. By default, the tokens file is generated at {TOKENS_PATH} after the first run.",
-    dest="tokens_path",
+    help=(
+        "The path to the file containing the tokens for the Google Calendar API. "
+        f"By default, the tokens file is generated at {TOKENS_PATH} after the first run."
+    ),
 )
 parser.add_argument(
     "-n",
     "--noauth_local_webserver",
     action="store_true",
-    help="The default authorization process runs a local web server, which requires a browser on the same machine. For non-interactive environments and machines without browser access, e.g., remote servers, this option allows manual authorization. The authorization URL is printed, which the user can copy into a browser, copy the resulting authorization code, and paste back into the command line.",
+    help=(
+        "The default authorization process runs a local web server, which requires a browser on the "
+        "same machine. For non-interactive environments and machines without browser access, e.g., "
+        "remote servers, this option allows manual authorization. The authorization URL is printed, "
+        "which the user can copy into a browser, copy the resulting authorization code, and paste "
+        "back into the command line."
+    ),
 )
 parser.add_argument(
     "-f",
     "--format-message",
-    help="A Python f-string to use to format the markdown message template. This option overrides the default message template. The f-string can use the following variables: start, end, title, description, calendar_link, location, google_meet_link.\nNote that the title, description, location, and google_meet_link variables are optional for Google Calendar events, and hence may be empty. Empty fields are displayed as {No title}, {No description}, {No location}, and {No link} in the message template.",
+    help=(
+        "A Python f-string to use to format the markdown message template. "
+        "This option overrides the default message template. "
+        "The f-string can use the following variables: "
+        "start, end, title, description, calendar_link, location, google_meet_link. "
+        "Note that the title, description, location, and google_meet_link variables are optional "
+        "for Google Calendar events, and hence may be empty. "
+        "Empty fields are displayed as {No title}, {No description}, {No location}, and {No link} "
+        "in the message template."
+    ),
 )
 commandline_options = parser.parse_args()
 if commandline_options.verbose:
@@ -136,20 +167,36 @@ def load_config_options(config_path: Optional[str]) -> GoogleCalendarOptions:
         return GoogleCalendarOptions()
 
     logging.info("Loading Google Calendar configuration from %s", config_path)
-    config = ConfigParser()
+    # Read values as they are written, including any % signs.
+    config = ConfigParser(interpolation=None)
     try:
-        config.read(config_path)
+        config.read(config_path, encoding="utf-8")
     except Exception:
         logging.exception("Error reading config file %s", config_path)
 
     section = "google-calendar"
-    config_values = {}
+    config_values: Dict[str, Any] = {}
     if section in config:
-        for key, value in config[section].items():
-            if key in valid_keys:
-                expected_type = GoogleCalendarOptions.__annotations__[key]
-                config_values[key] = True if expected_type == bool else expected_type(value)
-                logging.info("Setting key: %s to %s", key, config_values[key])
+        for key in config[section]:
+            # Keys are spelled like the command-line options, e.g. tokens-file.
+            field = key.replace("-", "_")
+            if field in valid_keys:
+                # Parse int and bool options; the others are strings.
+                get_value = {int: config.getint, bool: config.getboolean}.get(
+                    GoogleCalendarOptions.__annotations__[field], config.get
+                )
+                try:
+                    config_values[field] = get_value(section, key)
+                except ValueError as e:
+                    logging.error(
+                        "Invalid value for key %s in section %s of config file %s: %s",
+                        key,
+                        section,
+                        config_path,
+                        e,
+                    )
+                    sys.exit(1)
+                logging.info("Setting key: %s to %s", field, config_values[field])
             else:
                 logging.warning(
                     "Unknown key %s in section %s of config file %s", key, section, config_path
@@ -194,10 +241,12 @@ def get_credentials() -> Credentials:
     needing to be refreshed using the refresh token.
     """
     try:
-        fetch_creds = runpy.run_path("./get-google-credentials")["get_credentials"]
+        fetch_creds = runpy.run_path(
+            os.path.join(os.path.dirname(os.path.realpath(__file__)), "get-google-credentials")
+        )["get_credentials"]
         return fetch_creds(
-            calendar_options.tokens_path,
-            calendar_options.client_secret_path,
+            calendar_options.tokens_file,
+            calendar_options.client_secret_file,
             SCOPES,
             calendar_options.noauth_local_webserver,
         )
