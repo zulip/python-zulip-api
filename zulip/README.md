@@ -176,3 +176,18 @@ interaction with the zulip site, and is relatively secure.
 
 Note that a certificate bundle is merely one or more certificates combined
 into a single file.
+
+#### Handling rate limits
+
+By default, `Client` returns HTTP 429 (`RATE_LIMIT_HIT`) responses directly so
+callers can decide how to handle backpressure. To opt in to automatic sleeping
+and retrying based on the server's `Retry-After` header, pass
+`auto_retry_rate_limits=True` when constructing `Client`:
+
+    client = zulip.Client(auto_retry_rate_limits=True, max_rate_limit_retries=3)
+
+Retries per request are capped by `max_rate_limit_retries` (default `3`), after
+which the `RATE_LIMIT_HIT` response is returned to the caller. Each retry logs a
+warning. Automatic retries are intended to smooth over occasional bursts, not to
+mask a tight request loop—clients that repeatedly hit rate limits should reduce
+their request rate instead of relying on retries.
