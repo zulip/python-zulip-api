@@ -74,12 +74,14 @@ def main() -> int:
 
     if options.verbose:
         logging.getLogger().setLevel(logging.INFO)
+    has_stream = bool(options.stream)
+    has_subject = options.subject is not None
     # Sanity check user data
-    if len(options.recipients) != 0 and (options.stream or options.subject):
+    if len(options.recipients) != 0 and (has_stream or has_subject):
         parser.error("You cannot specify both a username and a stream/subject.")
-    if len(options.recipients) == 0 and bool(options.stream) != bool(options.subject):
+    if len(options.recipients) == 0 and has_stream != has_subject:
         parser.error("Stream messages must have a subject")
-    if len(options.recipients) == 0 and not (options.stream and options.subject):
+    if len(options.recipients) == 0 and not (has_stream and has_subject):
         parser.error("You must specify a stream/subject or at least one recipient.")
 
     client = zulip.init_from_options(options)
